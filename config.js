@@ -5,6 +5,8 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
+  version: 'v2-rc4', // 顯示在開頭畫面，回報問題時用
+
   time: {
     slots: 4,
     gradMonth: 24, // 這個月起可以口試，當月畢業算準時
@@ -19,25 +21,27 @@ globalThis.GS_CONFIG = {
   alonePlan: ['read', 'read', 'sleep', 'leisure'], // 還沒有指導教授時
 
   /* ---- 人生開局 ----
-   * home 是家裡每月給的錢，負數代表拿錢回家。livingLoan 是每學期可以加貸的生活費。
+   * home 是家裡每月給的錢，負數代表拿錢回家。homeStop 是存款到多少，家裡當月就先不匯。
+   * noLoan 是家裡收入超過標準，不能辦就學貸款。
+   * livingLoan 是每學期可以加貸的生活費：付學雜費以前的存款低於 below 才能借，amounts 是可以選的金額。
    * monthly 是每月固定的狀態變化，開局畫面會列出來 */
   backgrounds: {
-    rich: { savings: 100000, home: { rent: 30000, family: 22000 }, needGrant: 0, tuition: 25000, livingLoan: [], monthly: { sanity: 2 } },
-    middle: { savings: 20000, home: { rent: 15000, family: 7000 }, needGrant: 0, tuition: 25000, livingLoan: [], monthly: { stress: 0.5 } },
-    self: { savings: 10000, home: { rent: 0, family: 0 }, needGrant: 5000, tuition: 25000, livingLoan: [20000, 80000], monthly: { sanity: 0.5, stress: 2 } },
-    support: { savings: 5000, home: { rent: -6000, family: -9000 }, needGrant: 10000, tuition: 0, livingLoan: [40000, 95000], monthly: { sanity: 1, stress: 1.5 } } // 學雜費全額減免
+    rich: { savings: 100000, home: { rent: 30000, family: 22000 }, needGrant: 0, tuition: 25000, homeStop: 150000, noLoan: true, livingLoan: {}, monthly: { sanity: 2 } },
+    middle: { savings: 20000, home: { rent: 15000, family: 7000 }, needGrant: 0, tuition: 25000, homeStop: 100000, livingLoan: {}, monthly: { stress: 0.5 } },
+    self: { savings: 10000, home: { rent: 0, family: 0 }, needGrant: 5000, tuition: 25000, livingLoan: { rent: { below: 50000, amounts: [20000, 80000] } }, monthly: { sanity: 1, stress: 1 } },
+    support: { savings: 5000, home: { rent: -6000, family: -9000 }, needGrant: 10000, tuition: 0, livingLoan: { rent: { below: 50000, amounts: [40000, 95000] }, family: { below: 30000, amounts: [40000] } }, monthly: { sanity: 1.2, stress: 1.5 } } // 學雜費全額減免
   },
   livings: {
     rent: { monthly: {}, costs: { rent: 8000, utility: 1000, food: 9000, misc: 2000 } },
     family: { monthly: { sanity: -1, stress: -2 }, costs: { food: 3000, commute: 1500, misc: 500 } }
   },
 
-  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/rc3-final-openings.csv 填入。改平衡後要重填 ----
+  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/rc4-openings.csv 填入。改平衡後要重填 ----
    * 先看畢業率，都畢得了業時再用準時率分簡單和普通。一般家庭的準時率目標是 20–35%，所以簡單要 40% 以上 */
   difficulty: {
     rates: {
-      rent: { rich: [100, 80], middle: [99, 20], self: [64, 0], support: [27, 0] },
-      family: { rich: [100, 87], middle: [98, 26], self: [82, 5], support: [68, 5] }
+      rent: { rich: [100, 76], middle: [99, 23], self: [47, 2], support: [8, 0] },
+      family: { rich: [100, 88], middle: [93, 24], self: [92, 16], support: [70, 3] }
     },
     levels: [{ id: 'easy', grad: 90, ontime: 40 }, { id: 'normal', grad: 75, ontime: 0 }, { id: 'hard', grad: 30, ontime: 0 }, { id: 'hell', grad: 0, ontime: 0 }]
   },
@@ -130,7 +134,7 @@ globalThis.GS_CONFIG = {
       { min: 70, gpa: 2.7 }, { min: 67, gpa: 2.3 }, { min: 63, gpa: 2.0 }, { min: 60, gpa: 1.7 }, { min: 0, gpa: 0 }
     ],
     score: { base: 3.0, rate: 3 },
-    raise: [{ min: 4.0, rate: 0.1 }, { min: 3.7, rate: 0.05 }, { min: 2.7, rate: 0 }, { min: 0, rate: -0.05 }]
+    raise: [{ min: 3.7, rate: 0.1 }, { min: 3.3, rate: 0.05 }, { min: 2.3, rate: 0 }, { min: 0, rate: -0.05 }]
   },
 
   /* ---- 里程碑 ---- */
@@ -261,33 +265,33 @@ globalThis.GS_CONFIG = {
     need: { good: 53, normal: 49, poor: 44 },
     main: 0.6,
     // 人際關係的加減分。lost 是少幾家面試
-    social: [{ min: 70, score: 2, lost: 0 }, { min: 40, score: 0, lost: 0 }, { min: 30, score: -2, lost: 0 }, { min: 0, score: -4, lost: 1 }],
+    social: [{ min: 65, score: 2, lost: 0 }, { min: 45, score: 0, lost: 0 }, { min: 35, score: -2, lost: 0 }, { min: 0, score: -4, lost: 1 }],
     tough: 0.05, // 抗壓性每 1 點加幾分
     trained: 80, // 抗壓性到這裡，稱號可以是「訓練有素」
-    gpaNeed: { 0: 3.7 }, // 第幾個職缺（從 0 起算）另外要求歷年 GPA
+    gpaNeed: { 0: 3.3 }, // 第幾個職缺（從 0 起算）另外要求歷年 GPA
     parody: 0.7, // 好缺和普通用惡搞公司名的機率
     luck: 6, // 面試運氣，正負這麼多分
     secondRound: 15 // 0 個 offer 時休息後再投，門檻降低多少，而且至少會有一個
   },
 
-  /* ---- 停頓：整場最多跳幾個視窗。快到上限時，先停隨機事件，再停電話；考試、里程碑和求助不受影響 ----
-   * spare 是替之後的求助、重修和延畢留的份：看目前求助過幾次、被當幾門、進度落後多少。同一個月已經跳過一個視窗，而且壓力或存款接近 room 的線，
-   * 第二個位置就留給「有人接住你」或打工，里程碑和事件往後延。
-   * 已經停過 same 次以後，考試照上次的方式準備，只寫紀錄；給拖很久的長局用，求助不受影響 */
-  stops: { max: 32, same: 28, perMonth: 2, spare: { help: 2.5, failed: 1.5, behind: 0.3, from: 7 }, room: { stress: 85, money: 8000 } },
+  /* ---- 停頓：一個月最多跳幾個視窗，整場沒有上限 ----
+   * 同一個月已經跳過一個視窗，而且壓力或存款接近 room 的線，
+   * 第二個位置就留給「有人接住你」或打工，里程碑和事件往後延 */
+  stops: { perMonth: 2, room: { stress: 85, money: 8000 } },
 
   /* ---- 隨機事件 ---- */
-  eventChance: [1, 1, 0.6], // 依序是碩一、碩二、碩三。沒有考試和里程碑的月份才會抽
+  eventChance: [1, 1, 0.3], // 依序是碩一、碩二、碩三。沒有考試和里程碑的月份才會抽
+  eventGap: 4, // 這麼多個月沒有事件和電話，下一次一定抽得到
   followUpAfter: 2, // 後續劇情至少隔幾個月
   shortChance: 0.6,
   // 最近 3 場看過的事件和電話，權重乘上這個數（依序是上一場、上上場、再上一場）。只有一般玩家的瀏覽器會記
   recentRate: [0.02, 0.1, 0.35],
 
   /* ---- 來電 ----
-   * count 是前兩年的通數（隨機其中一個），念到 extra 之後再多一通。good 是好消息的機率。
+   * count 是前兩年的通數（隨機其中一個），念到 extra 的每個月份之後再多一通，整場最多 max 通。good 是好消息的機率。
    * miss 是不接熟人電話的代價，message 是之後補一則訊息的機率 */
   phone: {
-    count: [4, 5], from: 2, to: 23, extra: 27, good: 0.55, miss: { social: -3 }, message: 0.6,
+    count: [4, 5], from: 2, to: 23, extra: [28, 33], max: 6, good: 0.55, miss: { social: -5 }, message: 0.6,
     lotto: { rich: 0.01, middle: 0.01, self: 0.03, support: 0.03 }, prize: 1000000 // 頭獎：整場的機率，由種子決定
   },
 
@@ -869,7 +873,7 @@ globalThis.GS_CONFIG = {
     moving: { caller: 'senior', good: false, options: [{ effects: { social: 5, sanity: -10, money: -600 } }, { effects: { sanity: -4, social: -2 } }] },
     earlier: { caller: 'senior', good: false, options: [{ effects: { favor: 2, sanity: -9, stress: 1 } }, { effects: { favor: -2, stress: 1 } }] },
     silence: { caller: 'prof', good: false, options: [{ effects: { stress: 3, favor: 1, sanity: -2 } }, { effects: { stress: 2, favor: -1, sanity: 1 } }] },
-    dadcar: { caller: 'dad', good: false, when: { background: ['rich', 'middle'] }, options: [{ effects: { money: -3000, social: 3 } }, { effects: { money: -1500, sanity: -5, social: 1 } }] },
+    dadcar: { caller: 'dad', good: false, when: { background: ['rich', 'middle'], home: true }, options: [{ effects: { money: -3000, social: 3 } }, { effects: { money: -1500, sanity: -5, social: 1 } }] },
     yoga: { caller: 'mom', good: false, when: { living: ['rent'] }, options: [{ effects: { social: 4, sanity: -4 } }, { effects: { stress: 1, money: -200, sanity: -1 } }] },
     uncle: { caller: 'mom', good: false, options: [{ effects: { social: 4, sanity: -7 } }, { effects: { social: 1, sanity: -3 } }] },
     partner: { caller: 'grandma', good: false, options: [{ effects: { stress: 2, sanity: 1 } }, { effects: { social: 5, sanity: -5 } }] },

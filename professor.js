@@ -59,7 +59,9 @@ globalThis.GS_PROFESSOR = (function () {
       void wheel.getBoundingClientRect(); // 先畫一次，轉動才有動畫
       wheel.style.transition = `transform ${SPIN_MS}ms cubic-bezier(0.12, 0.7, 0.14, 1)`;
       wheel.style.transform = `rotate(${360 * 6 - target * slice + (Math.random() - 0.5) * slice * 0.6}deg)`;
-      const done = () => { clearTimeout(timer); result(wish); };
+      const S = globalThis.GS_SOUND;
+      S.spin(SPIN_MS);
+      const done = () => { clearTimeout(timer); S.stop(); S.play('stop'); result(wish); };
       el.querySelector('#prof-stop').onclick = done;
       timer = setTimeout(done, SPIN_MS + 500);
       focus('#prof-stop');

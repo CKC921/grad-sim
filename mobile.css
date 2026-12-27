@@ -1,0 +1,307 @@
+/* 手機版：直拿為主，寬 360–430px 一欄排完，不左右捲動。內文至少 14px，按鈕至少 44px 高。
+ * 只蓋掉 style.css 的排版和字級，顏色沿用。所有規則都在 .mobile 底下，不影響電腦版。 */
+.mobile body { height: 100dvh; overflow: hidden; }
+.mobile #stage { position: relative; left: 0; top: 0; width: 100%; max-width: 640px; height: 100dvh; margin: 0 auto; transform: none; font-size: 16px; overflow: hidden; }
+.mobile .screen { padding: calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
+.mobile :focus-visible { outline-width: 3px; outline-offset: 1px; }
+.mobile kbd, .mobile .act b i { display: none !important; }
+.mobile button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+.mobile .btn, .mobile .btn.small { min-height: 44px; padding: 8px 14px; font-size: 16px; white-space: normal; }
+.mobile .btn.big { min-height: 52px; padding: 10px 18px; font-size: 18px; }
+.mobile .fx { gap: 0 12px; }
+
+.mobile #mute { position: absolute; right: 8px; top: calc(8px + env(safe-area-inset-top)); width: 44px; height: 44px; padding: 9px; }
+.mobile #turn { position: absolute; left: 8px; right: 60px; top: 8px; z-index: 7; display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 14px; background: var(--copper); color: #1d1206; border-radius: 8px; }
+.mobile #turn[hidden] { display: none; }
+
+/* ---- 標題 ---- */
+.mobile #title-screen { justify-content: flex-start; gap: 18px; padding-top: calc(64px + env(safe-area-inset-top)); }
+.mobile .cover { width: 100%; padding: 26px 22px 26px 44px; }
+.mobile .cover::before { width: 18px; }
+.mobile .cover::after { inset: 10px 10px 10px 28px; border-width: 2px; }
+.mobile .cover h1 { margin-top: 6px; font-size: 38px; letter-spacing: 0; }
+.mobile .cover p { margin-top: 10px; font-size: 16px; }
+.mobile .cover .kind { font-size: 14px; }
+.mobile .view-pick { flex-wrap: wrap; gap: 10px; font-size: 16px; }
+.mobile .view-pick span { width: 100%; text-align: center; }
+.mobile #title-screen .btn.big { width: 100%; flex: none; }
+.mobile .version { position: static; font-size: 14px; }
+
+/* ---- 開局 ---- */
+.mobile #opening-screen { padding: calc(12px + env(safe-area-inset-top)) 16px 0; }
+.mobile #opening-screen h1 { font-size: 26px; line-height: 44px; }
+.mobile .opening-head { padding-right: 48px; }
+.mobile .opening-sub { font-size: 15px; }
+.mobile .genders { gap: 14px; margin-top: 24px; }
+.mobile .gender { flex: 1; gap: 10px; padding: 16px 12px 12px; border-width: 3px; }
+.mobile .gender svg { width: 100%; }
+.mobile .gender b { font-size: 20px; }
+.mobile .modes { grid-template-columns: 1fr; gap: 26px; margin-top: 26px; }
+.mobile .mode { gap: 8px; min-height: 0; padding: 22px 20px 18px; }
+.mobile .mode b { font-size: 24px; }
+.mobile .mode span { font-size: 16px; }
+.mobile .mode .hint { font-size: 15px; }
+.mobile .mode em { right: 14px; top: -14px; padding: 2px 12px; font-size: 14px; }
+.mobile .opening, .mobile .opening.custom { display: flex; flex-wrap: wrap; gap: 14px; height: auto; margin-top: 12px; }
+.mobile .choices, .mobile #brief { width: 100%; }
+.mobile .choices h2, .mobile .wheel-box h2 { font-size: 17px; }
+.mobile .cards { gap: 10px; margin: 6px 0 14px; }
+.mobile .origin { gap: 2px 8px; padding: 10px 12px; border-width: 2px; }
+.mobile .origin b { font-size: 17px; }
+.mobile .origin span:last-child { font-size: 14px; }
+.mobile .level { padding: 0 8px; font-size: 14px; }
+.mobile .wheel-box { flex: 1; min-width: 0; }
+.mobile .wheel-box h2 { margin-bottom: 20px; }
+.mobile .wheel-frame { width: 100%; height: auto; aspect-ratio: 1; }
+.mobile .wheel-frame::before { top: -14px; border-width: 12px; border-top-width: 20px; }
+.mobile .wheel-box p { margin-top: 8px; font-size: 18px; }
+.mobile .brief-body { padding: 14px 16px; }
+.mobile .brief-body h2 { font-size: 18px; }
+.mobile .brief-body h2 .level { margin-left: 8px; vertical-align: 1px; }
+.mobile .brief-body h2 small { display: block; margin: 0; font-size: 14px; }
+.mobile .brief-body p { margin-top: 8px; font-size: 15px; }
+.mobile .brief-body dl { gap: 2px 12px; margin-top: 10px; padding-top: 8px; }
+.mobile .brief-body .sum { font-size: 17px; }
+.mobile .brief-body .brief-note { font-size: 14px; }
+.mobile .opening-foot { position: sticky; bottom: 0; z-index: 2; flex-wrap: wrap; gap: 8px; margin: 14px -16px 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--mask); border-top: 2px solid var(--line); }
+.mobile .opening-foot .me, .mobile .opening-foot .grow, .mobile .opening-foot .label { display: none; }
+.mobile .opening-foot label { flex: 1 1 100%; display: flex; align-items: center; font-size: 15px; }
+.mobile .opening-foot input { flex: 1; width: 0; height: 44px; font-size: 16px; }
+.mobile .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.mobile .fields button { min-height: 44px; padding: 4px; font-size: 15px; }
+.mobile .opening-foot .btn.big { flex: 1; padding: 8px; font-size: 17px; }
+
+/* ---- 遊戲畫面：上方狀態列、分頁、內容、下方按鈕 ---- */
+.mobile #play-screen { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+.mobile #play-screen[hidden] { display: none; }
+.mobile #m-bar { flex: none; display: grid; grid-template-columns: 1fr 44px; align-items: center; gap: 6px; padding: calc(8px + env(safe-area-inset-top)) 58px 6px 12px; background: var(--panel); }
+.mobile #m-bar p { font-size: 15px; line-height: 1.3; }
+.mobile #m-bar .btn { padding: 0; font-weight: 700; }
+.mobile .m-stats { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr 1.35fr; gap: 10px; margin-right: -46px; }
+.mobile .m-stats > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; min-width: 0; font-size: 14px; line-height: 1.35; white-space: nowrap; }
+.mobile .m-stats b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.mobile .m-stats .bar { width: 100%; height: 5px; }
+.mobile .m-stats .low b::after { content: "!"; margin-left: 2px; }
+.mobile #m-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel); border-bottom: 2px solid var(--line); }
+.mobile #m-tabs button { min-height: 44px; font-size: 16px; background: transparent; border: 0; border-bottom: 4px solid transparent; color: var(--silk-dim); }
+.mobile #m-tabs button[aria-pressed="true"] { color: var(--silk); border-color: var(--copper); font-weight: 700; }
+.mobile #m-foot { flex: none; display: block; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--panel); border-top: 2px solid var(--line); }
+.mobile #m-go { width: 100%; min-height: 52px; font-size: 19px; }
+
+.mobile .timeline, .mobile #scene, .mobile #go, .mobile #waiting { display: none !important; }
+.mobile .topbar { display: none; height: auto; padding: 10px 12px 0; }
+.mobile [data-tab="log"] .topbar { display: block; }
+.mobile .topbar h1, .mobile #help { display: none; }
+.mobile .controls { flex-wrap: wrap; gap: 8px; margin: 0; }
+.mobile .controls .btn { flex: 1; }
+.mobile .speeds { flex: 1 1 100%; }
+.mobile .speeds button, .mobile #modes button { flex: 1; width: auto; min-height: 44px; font-size: 16px; }
+.mobile #skip::after { content: "　跑到下一個抉擇"; font-size: 14px; color: var(--silk-dim); }
+
+.mobile .board { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; height: auto; margin: 0; padding: 10px 12px 14px; overflow: hidden auto; overscroll-behavior: contain; }
+.mobile .col { display: contents; }
+.mobile .board .card { display: none; flex: none; }
+.mobile .card > .cap { min-height: 44px; padding: 4px 14px !important; font-size: 16px; }
+.mobile .card > .cap::after { font-size: 14px; }
+.mobile .card > .body { padding: 0 14px 12px; }
+.mobile [data-tab="plan"] :is([data-card="plan"], #ongoing:not([hidden]), [data-card="delta"]),
+.mobile [data-tab="status"] :is([data-card="status"], [data-card="oral"], [data-card="wallet"], [data-card="skills"], [data-card="student"], [data-card="people"]) { display: block; }
+.mobile [data-tab="log"] [data-card="log"] { display: flex; flex: 1 0 auto; }
+.mobile [data-card="plan"] { order: 1; }
+.mobile #ongoing { order: 2; }
+.mobile [data-card="delta"] { order: 3; min-height: 0; }
+.mobile [data-card="status"] { order: 1; }
+.mobile [data-card="oral"] { order: 2; }
+.mobile [data-card="wallet"] { order: 3; }
+.mobile [data-card="skills"] { order: 4; }
+.mobile [data-card="people"] { order: 5; }
+.mobile [data-card="student"] { order: 6; }
+
+/* 配置 */
+.mobile .slots { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.mobile #plan .slots { gap: 8px; margin-top: 6px; }
+.mobile .slot, .mobile #plan .slot { height: auto; min-height: 58px; padding: 4px 2px; font-size: 15px; line-height: 1.25; border-width: 2px; }
+.mobile .slot.tall, .mobile .box.exam .slot.tall { height: auto; min-height: 72px; }
+.mobile .slot small { font-size: 14px; }
+.mobile .slot em { position: static; display: block; margin-top: 2px; padding: 0 2px; font-size: 14px; }
+.mobile #plan .line { flex-direction: column; gap: 2px; font-size: 15px; }
+.mobile #plan .line span { white-space: normal; }
+.mobile #plan .acts { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.mobile #plan .act { min-height: 74px; padding: 6px 10px 8px; }
+.mobile #plan .act b { font-size: 16px; }
+.mobile .act .note { display: block; font-size: 14px; line-height: 1.3; color: var(--silk-dim); }
+.mobile #plan .act .fx { font-size: 14px; gap: 0 8px; }
+.mobile #plan .forecast { display: block; min-height: 0; margin-top: 10px; padding: 8px 12px; }
+.mobile #plan .forecast span:first-child { font-size: 14px; }
+.mobile #plan .forecast .fx { font-size: 15px; }
+.mobile #plan .forecast .fx span { font-size: 15px; }
+.mobile #ongoing { padding: 8px 14px 10px; }
+.mobile #ongoing h2 { font-size: 16px; }
+.mobile #ongoing li { flex-wrap: wrap; gap: 0 10px; margin-top: 4px; font-size: 15px; }
+.mobile #ongoing li .fx { order: 3; flex: 1 1 100%; }
+.mobile #ongoing li small { margin-left: auto; font-size: 14px; }
+.mobile #delta p, .mobile #oral p, .mobile #skills p { font-size: 14px; }
+
+/* 狀態 */
+.mobile .stat .num { font-size: 22px; }
+.mobile .stat small { font-size: 14px; }
+.mobile .stat .btn.small { min-height: 44px; }
+.mobile .float { display: none; }
+.mobile .need { grid-template-columns: 44px 1fr 104px; }
+.mobile .skill { grid-template-columns: 110px 1fr 44px; }
+.mobile #wallet .total { align-items: center; }
+.mobile #wallet .num, .mobile #wallet .total .num.long { font-size: 22px; }
+.mobile #student .photo { width: 84px; }
+.mobile #student dl { white-space: normal; }
+.mobile #student .wide .btn { padding: 4px 12px; }
+.mobile .prof-line small { font-size: 14px; }
+.mobile #people dl { grid-template-columns: auto 1fr; line-height: 1.6; }
+.mobile #money-detail, .mobile #gpa-detail { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 3; width: auto; max-width: 616px; max-height: 62dvh; margin: 0 auto; padding: 14px 16px; overflow-y: auto; }
+.mobile #money-detail h2, .mobile #gpa-detail h2 { font-size: 17px; }
+.mobile #money-detail p, .mobile #gpa-detail p { font-size: 14px; }
+.panel-close { display: none; }
+.mobile .panel-close { display: block; width: 100%; margin-top: 10px; }
+
+/* 紀錄 */
+.mobile #log { overflow: visible; }
+.mobile .entry { grid-template-columns: 46px 1fr; font-size: 15px; }
+.mobile .entry .fx { font-size: 14px; }
+.mobile .entry.big { margin: 0 -14px; padding-left: 14px; padding-right: 14px; }
+
+/* ---- 視窗：太長時裡面捲動，確認按鈕固定在下面 ---- */
+.mobile .modal { position: absolute; padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); }
+.mobile .box, .mobile .box.semester, .mobile .box.exam, .mobile .box.lotto, .mobile .box.menu { width: 100%; max-height: 100%; padding: 18px 16px 0; overflow: hidden auto; overscroll-behavior: contain; border-width: 2px; }
+.mobile .box::after { content: ""; display: block; height: 16px; }
+.mobile .box .top { gap: 10px; padding-right: 44px; }
+.mobile .box h2 { font-size: 21px; }
+.mobile .box .story { margin-top: 10px; font-size: 16px; }
+.mobile .box .story small, .mobile .box .story .prev { font-size: 14px; }
+.mobile .box .result-fx { margin-top: 14px; font-size: 18px; }
+.mobile .later, .mobile .box.exam .later { display: block; margin-top: 12px; padding: 8px 12px; font-size: 15px; border-left-width: 4px; }
+.mobile .later .fx, .mobile .box.exam .later .fx { font-size: 16px; }
+.mobile .box .foot { position: sticky; bottom: 0; z-index: 1; gap: 10px; margin: 16px -16px -16px; padding: 10px 16px 14px; background: var(--panel); }
+.mobile .box .foot .btn { flex: 1; min-height: 48px; padding: 8px 12px; font-size: 17px; }
+.mobile .options { gap: 10px; margin-top: 14px; }
+.mobile .option { display: block; min-height: 52px; padding: 10px 14px; }
+.mobile .option b { font-size: 17px; }
+.mobile .option .fx { font-size: 15px; }
+.mobile .pick-row { display: block; margin-top: 14px; }
+.mobile .pick-row > b { display: block; margin-bottom: 6px; font-size: 15px; }
+.mobile .pick-row > b br { display: none; }
+.mobile .pick-row > div { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 8px; }
+.mobile .pick-row > .view-pick { display: grid; }
+.mobile .pick, .mobile .pick-row.courses .pick { min-height: 52px; padding: 8px 6px; font-size: 16px; border-width: 2px; }
+.mobile .pick small { font-size: 14px; }
+.mobile .box.semester .pick-row:nth-last-of-type(2) { margin-bottom: 4px; }
+.mobile .hotline { margin-top: 14px; padding: 10px 14px; font-size: 15px; border-left-width: 4px; }
+.mobile .reasons { font-size: 15px; }
+.mobile .box .lead { font-size: 15px; }
+.mobile .box.exam .after { display: contents; } /* 讓確認鈕能貼著視窗底部 */
+.mobile .preps { grid-template-columns: 1fr; gap: 8px; }
+.mobile .preps .option p { font-size: 17px; }
+.mobile .preps .option p span { font-size: 15px; }
+.mobile .box.exam .after .foot { flex-wrap: wrap; margin-top: 16px; }
+.mobile .box.exam .after .foot .fx { flex: 1 1 100%; font-size: 16px; }
+
+/* 來電 */
+.mobile .box.ring { width: 100%; }
+.mobile .box.ring .when, .mobile .box.ring .story { font-size: 16px; }
+.mobile .box.ring .caller { width: 150px; height: 150px; margin: 14px auto; }
+.mobile .ring-keys { gap: 12px; margin-top: 16px; }
+.mobile .ring-keys .btn { min-height: 72px; font-size: 20px; }
+.mobile .ring-keys .btn small { font-size: 14px; }
+.mobile .talk-head { gap: 12px; }
+.mobile .talk-head .caller { flex-basis: 64px; height: 64px; }
+.mobile .talk-head > div:last-child { min-width: 0; padding-right: 36px; }
+.mobile .tag { display: inline-block; margin-left: 8px; padding: 1px 10px; font-size: 14px; }
+.mobile .box.lotto h2 { font-size: 30px; }
+.mobile .box.lotto .story { font-size: 16px; }
+.mobile .prize { font-size: 16px; }
+.mobile .balls { gap: 6px; margin-bottom: 10px; }
+.mobile .balls i { width: 42px; line-height: 42px; font-size: 20px; }
+
+/* ---- 找指導教授 ---- */
+.mobile .box.professor { width: calc(100% + 16px); height: calc(100% + 16px); max-height: none; margin: -8px; padding: 16px; border: 0; }
+.mobile .prof { height: auto; min-height: 100%; gap: 14px; }
+.mobile .prof h1 { font-size: 26px; text-align: center; }
+.mobile .prof .when { font-size: 16px; text-align: center; }
+.mobile .doors { gap: 12px; margin-top: 6px; }
+.mobile .door { width: auto; padding: 16px 10px; border-width: 3px; }
+.mobile .door .prof-pic { width: 100%; max-width: 150px; }
+.mobile .door b { margin-top: 8px; font-size: 20px; }
+.mobile .door span { font-size: 15px; }
+.mobile .tease { gap: 20px; width: 100%; }
+.mobile .tease .prof-pic { width: 170px; }
+.mobile .quote { padding: 14px 18px; font-size: 20px; border-width: 3px; }
+.mobile .prof .wheel-frame { width: min(100%, 420px); height: auto; aspect-ratio: 1; margin-top: 12px; }
+.mobile .meet { display: block; width: 100%; }
+.mobile .meet .prof-pic { width: 130px; margin: 0 auto; }
+.mobile .meet h1 { margin: 2px 0 6px; font-size: 32px; }
+.mobile .meet .story { font-size: 16px; }
+.mobile .meet ul { gap: 6px; margin-top: 12px; }
+.mobile .meet li { padding: 8px 12px; font-size: 15px; border-left-width: 4px; }
+.mobile .meet .foot .btn { font-size: 17px; padding: 8px; }
+
+/* ---- 結局、求職、結算、履歷卡 ---- */
+.mobile #end-screen { display: block; padding: calc(20px + env(safe-area-inset-top)) 16px 0; }
+.mobile #end-screen[hidden] { display: none; }
+.mobile #end-screen .when { padding-right: 48px; font-size: 15px; }
+.mobile #end-screen .story, .mobile #end-screen .finale .story, .mobile #end-screen .settle .story, .mobile .care .story { margin-top: 12px; font-size: 16px; line-height: 1.7; }
+.mobile .finale, .mobile .care, .mobile .settle, .mobile .jobs { display: block; width: 100%; }
+.mobile .ending-pic { width: min(70%, 260px); margin: 0 auto 12px; }
+.mobile .finale h1, .mobile .care h1, .mobile .settle h1, .mobile .jobs h1 { margin: 4px 0 10px; font-size: 28px; }
+.mobile .jobs h1, .mobile .settle h1 { padding-right: 48px; }
+.mobile .care .hotline { margin-top: 18px; font-size: 15px; }
+.mobile #end-screen :is(#next, .again) { position: sticky; bottom: 0; }
+.mobile #end-screen #next { width: 100%; margin: 20px 0 calc(16px + env(safe-area-inset-bottom)); }
+.mobile #end-screen .again { display: grid; gap: 8px; margin: 16px -16px 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--mask); }
+.mobile #end-screen .again #next { position: static; margin: 0; }
+.mobile .again .btn.big { padding: 8px; font-size: 17px; }
+.mobile .grade-line { font-size: 15px; }
+.mobile .job-list { grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+.mobile .job { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: baseline; min-height: 0; padding: 12px 14px; border-width: 2px; }
+.mobile .job b { margin: 0; font-size: 18px; }
+.mobile .job .tag { margin: 0; padding: 0 8px; font-size: 14px; }
+.mobile .job .role { grid-column: 1 / 3; font-size: 15px; }
+.mobile .job .pay { grid-column: 1 / -1; margin: 0; font-size: 18px; }
+.mobile .job small { grid-column: 1 / -1; font-size: 14px; }
+.mobile .job em { grid-area: 1 / 3; margin: 0; padding: 0; font-size: 15px; white-space: nowrap; }
+.mobile .job-foot { display: block; min-height: 0; margin-top: 14px; font-size: 14px; }
+.mobile .settle dl { grid-template-columns: 1fr 1fr; gap: 10px; }
+.mobile .settle dl div { padding: 10px 12px; }
+.mobile .settle dt, .mobile .settle dl small { font-size: 14px; }
+.mobile .settle dd { font-size: 22px; }
+.mobile .settle .story b { font-size: 24px; }
+.mobile #end-screen .settle .lotto-note, .mobile .fiction { font-size: 14px; }
+.mobile .resume { display: flex; flex-direction: column; gap: 0; padding: 16px 14px 0; border-width: 2px; }
+.mobile .resume-left { display: contents; }
+.mobile .resume .again { order: 9; margin: 16px -14px 0 !important; background: var(--panel) !important; }
+.mobile .resume-left .id { gap: 14px; margin-top: 10px; font-size: 15px; }
+.mobile .resume-left .id b { font-size: 20px; }
+.mobile .resume-left .photo { width: 92px; }
+.mobile .resume-left h1 { margin: 14px 0 4px; font-size: 28px; }
+.mobile .resume-right { gap: 16px; margin-top: 18px; }
+.mobile .resume-right h2 { font-size: 17px; }
+.mobile .resume-top { grid-template-columns: 1fr; gap: 14px; }
+.mobile .resume-right .skill { grid-template-columns: 110px 1fr 44px; }
+.mobile .keys time { width: 84px; }
+.mobile .legend { flex-wrap: wrap; gap: 0 12px; }
+.mobile .legend small { width: 100%; margin: 0; font-size: 14px; }
+.mobile .scope text { font-size: 40px; }
+
+/* ---- 新手引導 ---- */
+.mobile #guide.cards { padding: 12px; }
+.mobile .guide-card { width: 100%; min-height: 0; max-height: 100%; padding: 22px 18px 14px; overflow-y: auto; border-width: 2px; }
+.mobile .guide-card h2 { font-size: 26px; padding-right: 44px; }
+.mobile .guide-card .story { margin-top: 10px; font-size: 17px; }
+.mobile .guide-card ul { gap: 8px; margin-top: 14px; }
+.mobile .guide-card li { grid-template-columns: 1fr auto; gap: 0 8px; padding: 8px 12px; font-size: 15px; }
+.mobile .guide-card li em { grid-row: 2; }
+.mobile .guide-card li b { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 17px; }
+.mobile .guide-card .foot { padding-top: 18px; font-size: 15px; }
+.mobile .spot { border-width: 3px; }
+.mobile .tip { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; padding: 14px 16px; border-width: 2px; }
+.mobile .tip.top { top: calc(58px + env(safe-area-inset-top)); bottom: auto; }
+.mobile .tip h2 { font-size: 19px; }
+.mobile .tip p { margin: 6px 0 12px; font-size: 16px; }

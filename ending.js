@@ -47,6 +47,7 @@ globalThis.GS_ENDING = (function () {
   /* ---------------- 結局 ---------------- */
   function story() {
     const e = T.endings[game.ending];
+    globalThis.GS_SOUND.cue({ ontime: 'graduate', late: 'graduate', care: 'soft', phd: 'good', shop: 'good' }[game.ending] || 'bad');
     if (game.ending === 'care') {
       page(`<div class="care">${picture()}<div><h1>${e.title}</h1><p class="story">${e.text}</p><p class="hotline">${T.hotline}</p>${AGAIN}</div></div>`, same);
       return;
@@ -67,6 +68,7 @@ globalThis.GS_ENDING = (function () {
     const list = K.jobPosts(game, K.jobOffers(game, round));
     const got = list.filter((x) => x.offer).length;
     const text = T.jobs;
+    globalThis.GS_SOUND.cue(got ? 'offer' : 'reject');
     page(`<div class="jobs">
       <h1>${got ? `拿到 ${got} 個 offer` : text.none.title}</h1>
       <p class="story">${got ? (round === 2 ? text.second : text.lead) : text.none.text}</p>
@@ -100,7 +102,7 @@ globalThis.GS_ENDING = (function () {
       <h1>在${job.company}擔任${/^[A-Z]/.test(job.role) ? ' ' : ''}${job.role}</h1>
       <dl>
         <div><dt>月薪</dt><dd>${num(job.salary)}</dd><small>基本月薪 ${num(job.base)}<br>GPA 加成 ${percent(job.raise)}</small></div>
-        <div><dt>存款</dt><dd>${num(game.stats.money)}</dd></div>
+        <div><dt>存款</dt><dd>${num(game.stats.money)}</dd>${loan ? `<small>${T.netLoan.replace('{n}', num(game.stats.money - loan))}</small>` : ''}</div>
         <div><dt>學雜費貸款</dt><dd>${num(game.studentLoan)}</dd></div>
         <div><dt>生活費貸款</dt><dd>${num(game.livingLoan)}</dd></div>
       </dl>

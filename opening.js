@@ -188,12 +188,15 @@ globalThis.GS_OPENING = (function () {
       el.style.transform = `rotate(${turns[id]}deg)`;
     }
     draw('spinning');
+    globalThis.GS_SOUND.spin(SPIN_MS);
     clearTimeout(timer);
     timer = setTimeout(settle, SPIN_MS + 100);
   }
 
   function settle() {
     clearTimeout(timer);
+    globalThis.GS_SOUND.stop();
+    globalThis.GS_SOUND.play('stop');
     for (const id of Object.keys(WHEELS)) root.querySelector('#wheel-' + id).style.transition = 'none';
     draw('settled');
   }
@@ -203,6 +206,7 @@ globalThis.GS_OPENING = (function () {
     const f = K.finance(g, []);
     const need = C.backgrounds[result.background].needGrant;
     const tuition = C.backgrounds[result.background].tuition;
+    const loan = C.backgrounds[result.background].livingLoan[result.living];
     const line = (x, sign) => `<dt>${T.moneyItems[x.id]}</dt><dd>${sign}${num(x.amount)}</dd>`;
     const monthly = {}; // 家庭背景和居住方式每月固定的狀態變化，加在一起寫
     for (const x of [C.backgrounds[result.background].monthly, C.livings[result.living].monthly]) for (const k of Object.keys(x)) monthly[k] = (monthly[k] || 0) + x[k];
@@ -215,9 +219,9 @@ globalThis.GS_OPENING = (function () {
         <dt class="wide sum">每月淨額</dt><dd class="sum ${f.net < 0 ? 'warn' : 'c-money'}">${signed(f.net)}</dd>
         <dt class="wide">起始存款</dt><dd>${num(g.stats.money)}</dd></dl>
       <p class="brief-note">${[
-        tuition ? `學雜費每學期 ${num(tuition)}，可以辦就學貸款` : '學雜費全額減免',
+        tuition ? `學雜費每學期 ${num(tuition)}，${C.backgrounds[result.background].noLoan ? T.loanNotes.income + '，不能貸款' : '可以辦就學貸款'}` : '學雜費全額減免',
         f.net < 0 ? `不打工的話，存款約可撐 ${(g.stats.money / -f.net).toFixed(1)} 個月` : '不打工也過得去',
-        C.backgrounds[result.background].livingLoan.length ? `每學期最多可加貸生活費 ${num(Math.max(...C.backgrounds[result.background].livingLoan))}` : '',
+        loan ? `開學時存款低於 ${num(loan.below)}，可以加貸生活費，最多 ${num(Math.max(...loan.amounts))}` : '',
         need ? `每學期可申請家境獎學金 ${num(need)}` : '',
         mood ? `每月固定變化是${mood}` : ''
       ].filter(Boolean).join('。')}。</p></div>`;

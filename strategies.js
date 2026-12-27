@@ -107,7 +107,7 @@ function byNeed(g) {
       const lack = gap ? gap * (C.course.months + 1) + 10000 - g.stats.money - p.grant.total : 0;
       const living = lack > 0 ? p.living.find((n) => n >= lack) || p.living[p.living.length - 1] || 0 : 0;
       // 一次修 3 門，平常只佔 1 格
-      return ['apply', { courses: p.courses.includes(3) ? 3 : p.courses[0], tuition: p.canPay && g.stats.money - p.tuition >= keep ? 'pay' : 'loan', living, grant: true }];
+      return ['apply', { courses: p.courses.includes(3) ? 3 : p.courses[0], tuition: !p.canLoan || (p.canPay && g.stats.money - p.tuition >= keep) ? 'pay' : 'loan', living, grant: true }];
     }
     case 'exam': // 狀態好就衝，撐不住又有本錢就放掉
       if (g.stats.sanity >= 55 && g.stats.stress < 50) return ['cram'];
@@ -123,7 +123,14 @@ function byNeed(g) {
   }
 }
 
-const CHOOSERS = { need: byNeed };
+// 每學期都借滿：學雜費一律貸款，生活費選最大的金額，其他照需求
+function maxLoan(g) {
+  const p = g.pending;
+  const [key, o] = byNeed(g);
+  return p.type !== 'semester' ? [key, o] : [key, Object.assign({}, o, { tuition: p.canLoan ? 'loan' : 'pay', living: Math.max(0, ...p.living) })];
+}
+
+const CHOOSERS = { need: byNeed, maxLoan };
 
 // 把行動填進沒有被修課鎖住的格子，不夠就讀論文。還沒有教授時不能做的也改成讀論文
 function fit(g, list) {

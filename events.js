@@ -65,6 +65,8 @@ globalThis.GS_TEXT = {
     laterLog: '先不找，暑假再決定'
   },
 
+  view: { ask: '用哪一種版面玩？', title: '版面', desktop: '電腦版', mobile: '手機版' },
+
   stats: {
     progress: '論文進度', sanity: '精神', stress: '壓力', favor: '好感度', money: '存款',
     lit: '文獻力', exp: '{exp}', insight: '問題意識', slots: '下個月時間', loan: '就學貸款', grade: '成績', social: '人際'
@@ -125,6 +127,15 @@ globalThis.GS_TEXT = {
     food: '伙食', misc: '雜支', commute: '通勤', giveHome: '拿回家', treat: '花錢放鬆', aid: '系上助學金', holiday: '放假打工', trip: '放假花費', relief: '急難救助金'
   },
   stipendNote: '研究津貼是教授或系上每月固定給的錢。',
+  // 開學時不能貸款的原因
+  loanNotes: {
+    income: '家裡收入超過申請標準',
+    family: '住家裡，不符合申請條件',
+    high: '存款滿 {below}，這學期不能借'
+  },
+  homePaused: '暫停',
+  homePausedNote: '存款滿 {stop}，家裡先不匯錢，低於 {stop} 就會恢復。',
+  netLoan: '扣掉學貸：{n}',
   aidNote: '還沒有指導教授時，由系上每月發助學金，金額和研究津貼一樣。',
 
   terms: { 1: '碩一上', 6: '碩一下', 13: '碩二上', 18: '碩二下', 25: '碩三上', 30: '碩三下' },
@@ -327,6 +338,21 @@ globalThis.GS_TEXT = {
     }
   },
 
+  // 延後生效的效果。later 寫在結果視窗，names 寫在「進行中的影響」
+  ongoing: {
+    title: '進行中的影響',
+    each: '每月', left: '剩 {n} 個月',
+    names: { training: '帶學弟妹', ease: '教授放寬期限', rest: '休養中' },
+    easeNote: '沒準備 meeting 不扣分',
+    log: '其中「{name}」',
+    easeLog: '這個月沒準備 meeting，教授說好了，沒有扣分。',
+    later: {
+      month: '這個月（過完這個月時計入）', winter: '寒假每個月（過完月時計入）', summer: '暑假每個月（過完月時計入）',
+      lasting: '接下來 {n} 個月，每月', training: '7、8 月每月（過完月時計入）', trainingEnd: '暑訓結束時',
+      rest: '休養 {n} 個月，每月', ease: '{n} 個月內沒準備 meeting 不扣分', covered: '之後每個月的生活費由家裡負擔'
+    }
+  },
+
   // 不需選擇的紀錄。一局內不重複
   notes: {
     exhausted: '身體先罷工了。下個月至少 2 格要補眠，由你決定換掉哪幾格。',
@@ -341,6 +367,8 @@ globalThis.GS_TEXT = {
     alert_sanity: '精神又偏低了，考慮多放一格睡覺。',
     alert_money: '存款又撐不到三個月了，考慮放一格打工。',
     alert_money2: '存款又撐不到下次開學了。再歸零一次就得休學，考慮放打工。',
+    homeStop: '媽媽看到你的存款，決定這個月先不匯。她說你比她有錢。',
+    homeBack: '家裡這個月恢復匯錢。媽媽說：「你的存款終於比較像學生了。」',
     recovered: '存款回正了，不用再固定打工。你把那兩格時間領回來，摺好收著。',
     recoveredTight: '照目前的配置，存款還能撐約 {left} 個月，離下次開學還有 {next} 個月。第二次歸零會休學。',
     relapse: '存款才剛回正，又見底了。這次算同一次，先繼續打工。',
@@ -485,7 +513,7 @@ globalThis.GS_TEXT = {
         target: '[data-card="plan"]', title: '生活配置', text: '每月 {slots} 格，先點格子，再選行動。選課後，修課會固定佔格，剩下的才歸你。',
         practice: { text: '選課後，修課整學期固定佔格，剩下的歸你。現在換掉一格試試看。', button: '試試看' }
       },
-      { target: '[data-card="status"]', title: '狀態', text: '精神太低，研究會變慢。壓力會累積，記得休閒或找人聊聊。右下角的人際關係，由事件和電話決定，會影響求職。' },
+      { target: '[data-card="status"]', title: '狀態', text: '精神太低，研究會變慢。壓力會累積，記得休閒或找人聊聊。「身邊的人」裡的人際關係，由事件和電話決定，會影響求職。' },
       { target: '[data-card="oral"]', title: '畢業條件', text: '學期第 {midterm}、{final} 個月考試，可能多佔一格。成績換成 GPA，影響求職和起薪。翹課會扣分。' },
       { target: '[data-card="wallet"]', title: '荷包', text: '每月自動收支。快見底時，要拿時間去打工。' },
       { target: '.controls', title: '時間', text: '預設每月等你確認，想快一點可以改成自動前進。「下一個」會跑到下次抉擇。按「？」能重看教學。' }

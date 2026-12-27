@@ -2,16 +2,19 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>碩士生模擬器</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="mobile.css">
 </head>
 <body>
   <div id="stage">
     <section id="title-screen" class="screen"></section>
     <section id="opening-screen" class="screen" hidden></section>
 
-    <section id="play-screen" class="screen" hidden>
+    <section id="play-screen" class="screen" data-tab="plan" hidden>
+      <div id="m-bar"></div>
+      <nav id="m-tabs" aria-label="分頁"></nav>
       <header class="topbar">
         <h1 id="month-label"></h1>
         <div class="controls" role="group" aria-label="時間控制">
@@ -19,7 +22,7 @@
           <button id="play" class="btn"></button>
           <div id="speeds" class="speeds"></div>
           <button id="skip" class="btn">下一個 »</button>
-          <button id="help" class="btn" aria-label="重看教學" title="重看教學">？</button>
+          <button id="help" class="btn" aria-label="選單" title="選單：教學、版面">？</button>
         </div>
       </header>
       <div class="timeline"><div id="pads" class="pads"></div><div id="pad-terms" class="pad-terms"></div><div id="pad-notes" class="pad-notes"></div></div>
@@ -33,6 +36,7 @@
         <div class="col mid">
           <div id="scene"></div>
           <section class="card" data-card="plan"><div id="plan" class="body"></div></section>
+          <div id="ongoing" class="card" hidden></div>
           <section class="card" data-card="log"><div id="log" class="body" tabindex="0"></div></section>
         </div>
         <div class="col right">
@@ -44,14 +48,19 @@
       </div>
       <div id="money-detail" class="card" hidden></div>
       <div id="gpa-detail" class="card" hidden></div>
+      <div id="m-foot"><button id="m-go" class="btn primary"></button></div>
       <button id="waiting" class="btn primary" hidden>有個抉擇在等你</button>
       <div id="modal" class="modal" hidden></div>
     </section>
 
     <section id="end-screen" class="screen" hidden></section>
     <div id="guide" hidden></div>
+    <p id="turn" hidden><span>直拿比較好玩</span><button class="btn" id="turn-ok">知道了</button></p>
+    <button id="mute"></button>
   </div>
 
+  <script src="view.js"></script>
+  <script src="sound.js"></script>
   <script src="config.js"></script>
   <script src="events.js"></script>
   <script src="stories.js"></script>

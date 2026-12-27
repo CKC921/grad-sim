@@ -60,16 +60,23 @@ globalThis.GS_TUTORIAL = (function () {
   // 標亮一個區塊，說明放在旁邊
   function spot(step, i, n, next, skip) {
     const last = i === n - 1;
+    const mobile = globalThis.GS_VIEW.isMobile();
+    if (mobile) globalThis.GS_VIEW.reveal(step.target);
     open(`<button class="spot" tabindex="-1" aria-hidden="true"></button>
       <div class="tip" role="dialog" aria-label="${step.title}"><h2>${step.title}</h2><p>${step.text}</p>${foot(i, n, step.button || (last ? '開始' : '下一步'))}</div>`, 'tour');
     const stage = $('stage').getBoundingClientRect();
-    const scale = stage.width / W;
+    const scale = mobile ? 1 : stage.width / W;
     const r = document.querySelector(step.target).getBoundingClientRect();
     const box = { x: (r.left - stage.left) / scale - 8, y: (r.top - stage.top) / scale - 8, w: r.width / scale + 16, h: r.height / scale + 16 };
     const hole = $('guide').querySelector('.spot');
     Object.assign(hole.style, { left: box.x + 'px', top: box.y + 'px', width: box.w + 'px', height: box.h + 'px' });
     hole.onclick = next;
     const tip = $('guide').querySelector('.tip');
+    if (mobile) { // 說明固定在上面或下面，不擋到標亮區塊的開頭
+      tip.classList.toggle('top', box.y > innerHeight / 2);
+      wire(next, skip);
+      return;
+    }
     const gap = 28;
     let x = box.x + box.w + gap;
     let y = box.y;
@@ -92,7 +99,11 @@ globalThis.GS_TUTORIAL = (function () {
    * 重看時不給 editPlan，就只有說明 */
   function tour(o) {
     const steps = T.steps.map((s) => (o.editPlan && s.practice ? Object.assign({}, s, s.practice) : s));
-    const end = () => { finish(); o.onDone(); };
+    const end = () => {
+      finish();
+      globalThis.GS_VIEW.reveal('[data-card="plan"]'); // 手機版回到配置頁
+      o.onDone();
+    };
     const go = (i) => {
       const next = () => {
         if (o.editPlan && steps[i].practice) {
