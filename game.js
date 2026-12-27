@@ -880,6 +880,7 @@ globalThis.GS_CORE = (function () {
     if (!g.mini.on || g.resting || since < M.apart || g.force.event || g.force.call || urgentNow(g) || windowsNow(g) >= MAX_WINDOWS || oralReady(g) || noticeDue(g)) return;
     if (g.prof && g.month >= M.nodFrom && g.cells.includes('meeting') && miniReady(g, 'C3')) return askMini(g, 'C3', { prof: g.prof.type });
     const free = (m) => !!examOf(g, m); // 考試月本來就不抽事件
+    if (g.month >= C.time.gradMonth && g.stats.progress >= C.oral.progress - M.nearOral && miniReady(g, 'C4')) return; // 這個月可能就口試，留給 C4
     const now = g.stops.some((x) => NO_EVENT.includes(x));
     for (let i = 0; i < M.slots.length; i++) {
       const s = M.slots[i];

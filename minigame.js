@@ -1,7 +1,7 @@
 /* 小遊戲的共用外框：說明、倒數、計時、暫停、評價、獎勵、輸入和音效。每一款在 games/ 裡各有自己的檔案。
  * 只負責玩和給評價，不碰遊戲數值。獎勵由 ui.js 交給核心計算。
  *
- *   GS_MINI.add(代號, { time 秒數, icon 小圖, start(a) 開始玩, make(rng, level) 出題, sounds, real 用真實時間, quiet 不出提示音 })
+ *   GS_MINI.add(代號, { time 秒數, icon 小圖, start(a) 開始玩, make(rng, level) 出題, sounds, real 用真實時間, quiet 不出提示音 })，評價給 'done' 代表這款沒有評價
  *   GS_MINI.play(容器, 代號, { seed, level, onGrade(評價) 回傳要顯示的獎勵, onClose(評價) })
  *
  * 場地固定 360×400，再整個縮放，所以每一款只要排一次版。 */
@@ -12,7 +12,7 @@ globalThis.GS_MINI = (function () {
   const VIEW = globalThis.GS_VIEW;
   const W = 360;
   const H = 400;
-  const RANK = ['skip', 'fail', 'ok', 'good', 'perfect'];
+  const RANK = ['skip', 'done', 'fail', 'ok', 'good', 'perfect'];
   const games = {};
   const store = {
     get(key, other) { try { return JSON.parse(localStorage.getItem(key)) || other; } catch (e) { return other; } },
@@ -31,6 +31,7 @@ globalThis.GS_MINI = (function () {
     'mini-perfect': (o) => [659, 784, 988, 1319].forEach((f, i) => SOUND.tone(o, f, i * 0.08, 0.2, 0.2, 'triangle')),
     'mini-good': (o) => [523, 659, 784].forEach((f, i) => SOUND.tone(o, f, i * 0.09, 0.18, 0.2, 'triangle')),
     'mini-ok': (o) => [523, 523].forEach((f, i) => SOUND.tone(o, f, i * 0.14, 0.12, 0.18, 'triangle')),
+    'mini-done': (o) => [523, 784].forEach((f, i) => SOUND.tone(o, f, i * 0.1, 0.2, 0.18, 'triangle')),
     'mini-fail': (o) => { SOUND.tone(o, 392, 0, 0.14, 0.18, 'triangle', 330); SOUND.tone(o, 311, 0.14, 0.32, 0.18, 'triangle', 196); }
   });
 
@@ -49,7 +50,7 @@ globalThis.GS_MINI = (function () {
       return [((e.clientX - b.left) / b.width) * W, ((e.clientY - b.top) / b.height) * H];
     };
     const a = {
-      W, H, arena, level: r.level, prof: r.o.prof || null, data: r.data, rng: r.rng,
+      W, H, arena, level: r.level, prof: r.o.prof || null, o: r.o, data: r.data, rng: r.rng,
       calm: !!(globalThis.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches),
       s: {}, // 各款自己的狀態，測試也看這裡
       int: (lo, hi) => lo + Math.floor(r.rng() * (hi - lo + 1)),

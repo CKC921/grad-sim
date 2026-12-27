@@ -24,7 +24,7 @@ globalThis.GS_PRACTICE = (function () {
       <div class="room-tabs" role="group" aria-label="分類">${TABS.map(([id, name]) => `<button class="btn" data-pick data-tab="${id}" aria-pressed="${id === tab}">${name}</button>`).join('')}</div>
       <div class="room">${list.map((id) => {
     const g = M.best[id];
-    return `<button data-pick data-id="${id}">${M.iconOf(id)}<b>${M.nameOf(id)}</b><small class="${g || ''}">${g ? `最佳：${M.gradeName(g)}` : TEXT.room.none}</small></button>`;
+    return `<button data-pick data-id="${id}">${M.iconOf(id)}<b>${M.nameOf(id)}</b><small class="${g || ''}">${!g ? TEXT.room.none : g === 'done' ? M.gradeName(g) : `最佳：${M.gradeName(g)}`}</small></button>`;
   }).join('')}</div>
       <div class="modal" hidden><div class="box mini-box" role="dialog" aria-modal="true"></div></div>`;
     root.querySelector('#room-back').onclick = back;

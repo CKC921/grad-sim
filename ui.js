@@ -12,6 +12,7 @@
   const SOUND = globalThis.GS_SOUND;
   const MINI = globalThis.GS_MINI;
   const MTEXT = globalThis.GS_MINI_TEXT;
+  const ALBUM = globalThis.GS_ALBUM;
   const $ = (id) => document.getElementById(id);
 
   const MONTH_MS = 6000; // 1× 一個月幾毫秒
@@ -115,10 +116,11 @@
         <p class="kind">指導教授：已讀，尚未回覆</p>
       </div>
       <div class="view-pick" role="group" aria-label="${T.view.ask}"><span>${T.view.ask}</span>${viewButtons()}</div>
-      <div class="title-foot"><button class="btn primary big" id="enter">報到</button><button class="btn big" id="practice">${MTEXT.room.title}</button></div>
+      <div class="title-foot"><button class="btn primary big" id="enter">報到</button><button class="btn big" id="practice">${MTEXT.room.title}</button><button class="btn big" id="album">${MTEXT.album.title}</button></div>
       <p class="version">${C.version}</p>`;
     wireView($('title-screen'));
     $('practice').onclick = () => showPractice();
+    $('album').onclick = () => { show('practice-screen'); ALBUM.start($('practice-screen'), showTitle); };
     $('enter').onclick = () => (GUIDE.needed() ? GUIDE.cards(showOpening, showOpening) : showOpening());
   }
 
@@ -183,7 +185,7 @@
     const g = globalThis.GS_DEMO.build(o);
     if (!g) return showTitle();
     if (g.seed !== o.seed) console.info(`種子 ${o.seed} 到不了這個畫面，改用種子 ${g.seed}`);
-    startGame({ background: o.background, living: o.living, field: o.field, gender: o.gender, name: '小研', mode: 'custom', prof: o.prof, game: g });
+    startGame({ background: o.background, living: o.living, field: o.field, gender: o.gender, name: '小研', mode: 'custom', prof: o.prof, game: g, demo: true });
     delete origin.game; // 再玩一次時從頭開始
     if (o.jobs) showEnding(true);
   }
@@ -954,6 +956,7 @@
 
   // 關閉視窗後接著走：還有抉擇就打開，否則時間繼續
   function resume() {
+    if (!origin.demo) ALBUM.record(game);
     closeModal();
     afterStep();
   }
@@ -1085,6 +1088,12 @@
     });
   }
 
+  // 爸爸的刮刮樂：接起來先一起刮，刮完才聽他說。只是好玩，不影響數值，也不算次數
+  function openScratch() {
+    openModal('mini-box', '');
+    MINI.play($('modal').querySelector('.box'), 'C6', { seed: game.seed, prize: 500, onClose: resume });
+  }
+
   // 壓力相關的視窗都附上求助資訊
   const CARE_TYPES = ['help', 'caught'];
   function choiceFooter(p) {
@@ -1106,6 +1115,7 @@
       resume();
       return;
     }
+    if (r.key === 'answer' && p.id === 'scratch' && !MINI.settings.off) return openScratch();
     if (game.over || r.key === 'answer' || (p.type === 'help' && r.key === 'later')) {
       resume();
       return;
@@ -1315,6 +1325,7 @@
   /* ---------------- 結局：後續畫面在 ending.js ---------------- */
   function showEnding(jobs) {
     closeModal();
+    if (!origin.demo) ALBUM.record(game);
     setText();
     show('end-screen');
     $('end-screen').classList.toggle('gentle', game.ending === 'care');

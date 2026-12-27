@@ -5,7 +5,7 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
-  version: 'v2-rc6', // 顯示在開頭畫面，回報問題時用
+  version: 'v2-rc7', // 顯示在開頭畫面，回報問題時用
 
   time: {
     slots: 4,
@@ -293,7 +293,7 @@ globalThis.GS_CONFIG = {
    * 優先放在本來就不抽事件的月份（考試、里程碑），其他月份會取代當月的隨機事件。
    * apart 是兩次至少差幾個月，gap 是這麼多個月沒有時優先補上，max 是整場上限 */
   mini: {
-    ready: ['C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'S4', 'S6', 'S8', 'S9', 'B1', 'B2', 'B3', 'B4', 'B6', 'B9', 'B10', 'M1', 'M2', 'M4', 'M5', 'M7', 'M8', 'M10', 'H1', 'H2', 'H3', 'H6', 'H7', 'H8', 'H10'],
+    ready: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'], // C6 刮刮樂只在爸爸的電話和練習室出現
     fields: { stem: 'S', bio: 'B', biz: 'M', hum: 'H' },
     skill: {
       S1: 'exp', S2: 'insight', S3: 'exp', S4: 'exp', S5: 'exp', S6: 'lit', S7: 'exp', S8: 'lit', S9: 'insight', S10: 'exp',
@@ -302,6 +302,7 @@ globalThis.GS_CONFIG = {
       H1: 'lit', H2: 'exp', H3: 'lit', H4: 'exp', H5: 'exp', H6: 'lit', H7: 'exp', H8: 'insight', H9: 'lit', H10: 'insight'
     },
     max: 15, apart: 2, gap: 4, late: 3,
+    nearOral: 12, // 論文進度離口試不到這個數，就先不出其他小遊戲，把當月的名額留給口試的 C4
     eventPace: 0.46, // 事件數低於「月份 × 這個數」時，小遊戲不取代當月事件，兩個都出現
     nodFrom: 6, // C3 教授點頭從第幾個月開始，要那個月有放 meeting
     common: ['C5', 'C7', 'C8', 'C9', 'C10'],
