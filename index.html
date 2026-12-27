@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>碩士生模擬器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="stage">
+    <section id="title-screen" class="screen"></section>
+    <section id="opening-screen" class="screen" hidden></section>
+
+    <section id="play-screen" class="screen" hidden>
+      <header class="topbar">
+        <h1 id="month-label"></h1>
+        <div class="controls" role="group" aria-label="時間控制">
+          <div id="modes" class="speeds"></div>
+          <button id="play" class="btn"></button>
+          <div id="speeds" class="speeds"></div>
+          <button id="skip" class="btn">下一個 »</button>
+          <button id="help" class="btn" aria-label="重看教學" title="重看教學">？</button>
+        </div>
+      </header>
+      <div class="timeline"><div id="pads" class="pads"></div><div id="pad-terms" class="pad-terms"></div><div id="pad-notes" class="pad-notes"></div></div>
+
+      <div class="board">
+        <div class="col left">
+          <section class="card" data-card="student"><div id="student" class="body"></div></section>
+          <section class="card" data-card="status"><div id="status" class="body"></div></section>
+          <section class="card" data-card="skills"><div id="skills" class="body"></div></section>
+        </div>
+        <div class="col mid">
+          <div id="scene"></div>
+          <section class="card" data-card="plan"><div id="plan" class="body"></div></section>
+          <section class="card" data-card="log"><div id="log" class="body" tabindex="0"></div></section>
+        </div>
+        <div class="col right">
+          <section class="card" data-card="delta"><div id="delta" class="body"></div></section>
+          <section class="card" data-card="oral"><div id="oral" class="body"></div></section>
+          <section class="card" data-card="wallet"><div id="wallet" class="body"></div></section>
+          <section class="card" data-card="people"><div id="people" class="body"></div></section>
+        </div>
+      </div>
+      <div id="money-detail" class="card" hidden></div>
+      <div id="gpa-detail" class="card" hidden></div>
+      <button id="waiting" class="btn primary" hidden>有個抉擇在等你</button>
+      <div id="modal" class="modal" hidden></div>
+    </section>
+
+    <section id="end-screen" class="screen" hidden></section>
+    <div id="guide" hidden></div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="events.js"></script>
+  <script src="stories.js"></script>
+  <script src="calls.js"></script>
+  <script src="text.js"></script>
+  <script src="game.js"></script>
+  <script src="scenes.js"></script>
+  <script src="opening.js"></script>
+  <script src="professor.js"></script>
+  <script src="ending.js"></script>
+  <script src="tutorial.js"></script>
+  <script src="strategies.js"></script>
+  <script src="demo.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
