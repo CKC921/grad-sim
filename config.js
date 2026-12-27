@@ -5,7 +5,7 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
-  version: 'v2-rc5', // 顯示在開頭畫面，回報問題時用
+  version: 'v2-rc6', // 顯示在開頭畫面，回報問題時用
 
   time: {
     slots: 4,
@@ -293,7 +293,7 @@ globalThis.GS_CONFIG = {
    * 優先放在本來就不抽事件的月份（考試、里程碑），其他月份會取代當月的隨機事件。
    * apart 是兩次至少差幾個月，gap 是這麼多個月沒有時優先補上，max 是整場上限 */
   mini: {
-    ready: ['C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'B1', 'B4', 'B10', 'M1', 'M2', 'M10', 'H1', 'H2', 'H6'],
+    ready: ['C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'S4', 'S6', 'S8', 'S9', 'B1', 'B2', 'B3', 'B4', 'B6', 'B9', 'B10', 'M1', 'M2', 'M4', 'M5', 'M7', 'M8', 'M10', 'H1', 'H2', 'H3', 'H6', 'H7', 'H8', 'H10'],
     fields: { stem: 'S', bio: 'B', biz: 'M', hum: 'H' },
     skill: {
       S1: 'exp', S2: 'insight', S3: 'exp', S4: 'exp', S5: 'exp', S6: 'lit', S7: 'exp', S8: 'lit', S9: 'insight', S10: 'exp',

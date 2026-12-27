@@ -77,6 +77,7 @@ globalThis.GS_MINI = (function () {
       drag(el, o) {
         let on = null;
         el.style.touchAction = 'none';
+        el.style.pointerEvents = 'auto'; // 圖層平常不收點擊
         el.addEventListener('pointerdown', live((e) => {
           if (e.button !== 0 || on !== null) return;
           e.preventDefault();
