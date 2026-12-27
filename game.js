@@ -131,6 +131,8 @@ globalThis.GS_CORE = (function () {
       lastPay: null, // 上次開學怎麼繳費，修完課以後沿用
       homeOff: false, homeMonth: 0, // 存款太多，家裡暫停匯錢。homeMonth 是哪個月的月初決定的
       lastStory: 0, // 上一個事件或電話在哪個月
+      // 小遊戲：on 是有沒有開，played 是玩過的 { month, id, grade }，slots 是已經用掉的時段，oral 是口試加到求職的分數
+      mini: { on: o.minis !== false, recent: o.recentMinis || [], played: [], slots: [], last: -9, oral: 0 },
       log: [], history: [], keyChoices: [],
       lastMoney: null,
       tally: {
@@ -854,12 +856,62 @@ globalThis.GS_CORE = (function () {
     }
   }
 
+  /* ---------------- 小遊戲 ----------------
+   * 核心只決定什麼時候出現哪一款，玩的過程在畫面層，最後把評價交回來：
+   * perfect 完美、good 不錯、ok 普通、fail 沒過、skip 跳過。只有完美和不錯有獎勵 */
+  const GRADES = ['perfect', 'good', 'ok', 'fail', 'skip'];
+  const miniReady = (g, id) => g.mini.on && C.mini.ready.includes(id) && g.mini.played.length < C.mini.max && !g.mini.played.some((x) => x.id === id);
+  const miniRng = (g, salt) => makeRng(g.seed + 86028121 + g.month * 7907 + (salt || 0)); // 種子＋月份，不碰遊戲的亂數
+  function askMini(g, id, more) {
+    ask(g, Object.assign({ type: 'mini', id, level: g.month > 12 ? 1 : 0, seed: Math.floor(miniRng(g, 1)() * 1e9), options: GRADES.map((key) => ({ key })) }, more));
+  }
+  // 領域或共用的下一款：沒玩過的裡面，先挑最近兩場沒玩過的
+  function pickMini(g, kind) {
+    const list = (kind === 'field' ? C.mini.ready.filter((id) => id[0] === C.mini.fields[g.field]) : C.mini.common)
+      .filter((id) => miniReady(g, id) && (id !== 'C5' || g.cells.includes('work')) && (id !== 'C7' || g.living === 'family'));
+    const fresh = list.filter((id) => !g.mini.recent.includes(id));
+    const pool = fresh.length ? fresh : list;
+    return pool[Math.floor(miniRng(g)() * pool.length)];
+  }
+  // 這個月要不要排小遊戲，在抽事件之前決定
+  function stepMini(g) {
+    const M = C.mini;
+    const since = g.month - g.mini.last;
+    if (!g.mini.on || g.resting || since < M.apart || g.force.event || g.force.call || urgentNow(g) || windowsNow(g) >= MAX_WINDOWS || oralReady(g) || noticeDue(g)) return;
+    if (g.prof && g.month >= M.nodFrom && g.cells.includes('meeting') && miniReady(g, 'C3')) return askMini(g, 'C3', { prof: g.prof.type });
+    const free = (m) => !!examOf(g, m); // 考試月本來就不抽事件
+    const now = g.stops.some((x) => NO_EVENT.includes(x));
+    for (let i = 0; i < M.slots.length; i++) {
+      const s = M.slots[i];
+      if (g.mini.slots.includes(i) || g.month < s.from || g.month > s.to + M.late) continue;
+      let wait = false; // 時段裡後面還有考試月，就先把這個月留給事件
+      for (let m = g.month + 1; m <= s.to; m++) if (free(m)) wait = true;
+      if (wait && !now && since < M.gap) continue;
+      const id = pickMini(g, s.kind);
+      if (!id) continue;
+      g.mini.slots.push(i);
+      return askMini(g, id);
+    }
+  }
+  function miniReward(g, id, grade) {
+    const M = C.mini;
+    const x = (M.rewards[id] || M.rewards.field)[grade];
+    if (!x) return {};
+    const fx = Object.assign({}, x);
+    if (fx.skill) { fx[M.skill[id]] = fx.skill; delete fx.skill; }
+    if (fx.progress && !g.prof) { fx.lit = (fx.lit || 0) + fx.progress; delete fx.progress; }
+    return fx;
+  }
+
   // 8. 隨機事件：不和考試、里程碑同月，一個月也不超過兩個視窗；已達口試條件就不再抽。
   // 該提醒求助或好感度的月份，也先讓給提醒
   const NO_EVENT = ['exam', 'topic', 'topicMiss', 'midterm', 'midtermMiss'];
   const quiet = (g) => g.resting || urgentNow(g) || windowsNow(g) >= MAX_WINDOWS || oralReady(g) || noticeDue(g);
   const optionList = (list) => list.map((o, i) => Object.assign({ key: String(i) }, o));
   function stepEvent(g) {
+    if (g.mini.last !== g.month) stepMini(g);
+    if (g.pending) return;
+    if (g.mini.last === g.month && g.mini.played[g.mini.played.length - 1].id !== 'C3' && g.tally.events >= g.month * C.mini.eventPace) return; // 小遊戲取代這個月的事件
     if (g.resting || g.stops.some((x) => NO_EVENT.includes(x))) return;
     const force = g.force.event;
     if (force && C.events[force] && !g.seenEvents[force] && windowsNow(g) < MAX_WINDOWS) return showEvent(g, force);
@@ -916,6 +968,7 @@ globalThis.GS_CORE = (function () {
     if (!g.resting) {
       if (oralReady(g)) {
         if (g.retentionUsed || g.stats.favor < C.retention.favor) {
+          if (miniReady(g, 'C4') && windowsNow(g) < MAX_WINDOWS && g.mini.last !== g.month) return askMini(g, 'C4'); // 口試當天，不影響能不能通過
           finish(g, g.month <= C.time.gradMonth ? 'ontime' : 'late');
           return;
         }
@@ -1069,6 +1122,7 @@ globalThis.GS_CORE = (function () {
 
   const STEPS = [stepProf, stepSemester, stepHoliday, stepPlanCheck, stepOccupy, stepActions, stepMoney, stepTraining, stepSemesterEnd, stepMilestone, stepEvent, stepCall, stepJudge, stepAlerts, stepEnd];
   const JUDGE = STEPS.indexOf(stepJudge);
+  const EVENT = STEPS.indexOf(stepEvent);
   const ACT = STEPS.indexOf(stepActions);
   const CHECK = STEPS.indexOf(stepPlanCheck);
   const OPENING = ['prof', 'semester', 'winter', 'summer']; // 月初先問的事，答完要讓玩家看過配置
@@ -1145,7 +1199,8 @@ globalThis.GS_CORE = (function () {
       g.examLines[used] = (g.examLines[used] || 0) + 1;
       result.before = before;
       result.courses = g.semester.courses;
-      result.grade = g.semester.grade = examGrade(g, opt.key);
+      result.bonus = o.bonus || 0; // 考前衝刺小遊戲
+      result.grade = g.semester.grade = clamp(examGrade(g, opt.key) + result.bonus, 0, 100);
       const delta = apply(g, Object.assign({}, opt.effects, { stress: opt.effects.stress + p.stress }));
       return Object.assign(delta, { grade: g.semester.grade - before });
     },
@@ -1226,16 +1281,56 @@ globalThis.GS_CORE = (function () {
 
   const KEY_TYPES = ['topic', 'midterm', 'broke', 'retain', 'caught', 'help'];
 
+  const setMinis = (g, on) => { g.mini.on = !!on; };
+  // 小遊戲的評價。期末考的 C2 會接著算考試成績，回傳的是考試結果
+  function decideMini(g, p, grade) {
+    const played = { month: g.month, id: p.id, grade };
+    g.mini.played.push(played);
+    g.mini.last = g.month;
+    g.pending = null;
+    const fx = miniReward(g, p.id, grade);
+    const result = { type: 'mini', id: p.id, key: grade, month: g.month, reward: fx };
+    if (p.id === 'C1' && fx.grade && g.semester) g.semester.grade += fx.grade;
+    if (fx.oral) g.mini.oral += fx.oral;
+    result.delta = apply(g, fx);
+    if (p.id !== 'C2' && fx.grade) result.delta.grade = fx.grade;
+    if (grade !== 'skip') addLog(g, { kind: 'mini', id: p.id, grade, delta: result.delta });
+    recover(g);
+    if (p.then) {
+      g.pending = p.then.pending;
+      const r = decide(g, p.then.key, Object.assign({}, p.then.opts, { bonus: fx.grade || 0 }));
+      return Object.assign(r, { mini: result });
+    }
+    if (!g.running) return result;
+    if (p.opening) return openingDone(g, result);
+    if (p.id !== 'C4') g.step = EVENT; // 回去看這個月還要不要抽事件
+    if (p.id === 'C4') g.step = JUDGE;
+    advance(g);
+    return result;
+  }
+  // 月初的事都問完後馬上檢查配置。沒問題就先交還控制權，讓玩家有機會改
+  function openingDone(g, result) {
+    while (g.step < CHECK && !g.pending) STEPS[g.step++](g);
+    if (!g.pending) stepPlanCheck(g);
+    return result;
+  }
+
   // 回答目前的抉擇。月底的抉擇答完後，會接著把這個月剩下的步驟跑完
   function decide(g, key, opts) {
     const p = g.pending;
     if (!p) throw new Error('目前沒有抉擇');
     const opt = p.options.find((o) => o.key === String(key));
     if (!opt) throw new Error('沒有這個選項：' + key);
+    if (p.type === 'mini') return decideMini(g, p, opt.key);
     const o = opts || {};
     if (p.type === 'semester' && !validSemester(p, o)) throw new Error('選課或學雜費還沒決定');
     if (p.type === 'plan' && planIssues(g, o.plan).some((x) => x.must)) throw new Error('還有格子沒有安排');
     if ((p.type === 'occupy' || p.type === 'training' || (p.type === 'exam' && p.items.length)) && !validCells(g, p, o.cells)) throw new Error('犧牲的格子不正確');
+    // 第一次期末考先玩考前衝刺，評價加進這次成績。選放給它爛就留到下次
+    if (p.type === 'exam' && p.id === 'final' && opt.key !== 'slack' && o.bonus === undefined && miniReady(g, 'C2') && windowsNow(g) < MAX_WINDOWS) {
+      askMini(g, 'C2', { then: { pending: p, key: opt.key, opts: o } });
+      return { type: 'wait', month: g.month, delta: {} };
+    }
     const result = {
       type: p.type, id: p.id, key: opt.key, outcome: 0, month: g.month,
       grant: o.grant && p.grant ? p.grant.total : 0
@@ -1250,12 +1345,11 @@ globalThis.GS_CORE = (function () {
       g.keyChoices.push({ month: g.month, type: p.type, key: opt.key });
     }
     if (g.over || !g.running) return result;
-    // 月初的事都問完後馬上檢查配置。沒問題就先交還控制權，讓玩家有機會改
-    if (OPENING.includes(p.type)) {
-      while (g.step < CHECK && !g.pending) STEPS[g.step++](g);
-      if (!g.pending) stepPlanCheck(g);
+    if (p.type === 'semester' && result.courses && miniReady(g, 'C1')) { // 第一次選課就搶課
+      askMini(g, 'C1', { opening: true });
       return result;
     }
+    if (OPENING.includes(p.type)) return openingDone(g, result);
     if (['retain', 'caught', 'broke'].includes(p.type)) g.step = JUDGE; // 還有其他結局條件要判
     advance(g);
     return result;
@@ -1288,7 +1382,7 @@ globalThis.GS_CORE = (function () {
     const weakest = Math.min(...SKILLS.map((k) => s[k])); // 偏科會吃虧
     const gpa = gpaOf(g);
     const people = J.social.find((r) => s.social >= r.min);
-    const bonus = (gpa === null ? 0 : (gpa - C.gpa.score.base) * C.gpa.score.rate) + g.tough * J.tough + people.score;
+    const bonus = (gpa === null ? 0 : (gpa - C.gpa.score.base) * C.gpa.score.rate) + g.tough * J.tough + people.score + g.mini.oral;
     const raise = raiseOf(g);
     const cut = people.lost ? g.seed % J.posts.length : -1; // 人際關係太低，少一家面試
     const types = SKILLS.concat(SKILLS[Math.floor(rng() * 3)], SKILLS[Math.floor(rng() * 3)]);
@@ -1345,6 +1439,6 @@ globalThis.GS_CORE = (function () {
     openingNext, seasonOf, termGpa, gpaOf, raiseOf, castOf, examOf, examGrade, usualCells, courseCells, gradeState,
     favorPerMonth, favorForecast, forecast, finance, loanTotal, grantFor, runwayGap,
     oralStatus, oralReady, progressCap, activeAlerts, paceAt, yearOf, currentSemester,
-    canAskHelp, askHelp, KNOWN, calendarOf, canOpenShop, openShop, jobOffers, jobPosts, canApply, makeRng, rateOf
+    canAskHelp, askHelp, KNOWN, calendarOf, canOpenShop, openShop, jobOffers, jobPosts, canApply, makeRng, rateOf, GRADES, setMinis
   };
 })();

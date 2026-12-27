@@ -112,6 +112,7 @@ function byNeed(g) {
     case 'exam': // 狀態好就衝，撐不住又有本錢就放掉
       if (g.stats.sanity >= 55 && g.stats.stress < 50) return ['cram'];
       return [g.stats.sanity < 25 && g.semester.grade >= 80 ? 'slack' : 'normal'];
+    case 'mini': return ['skip'];
     case 'prof': return ['accept'];
     case 'retain': return ['leave'];
     case 'caught': return ['rest'];
@@ -130,7 +131,10 @@ function maxLoan(g) {
   return p.type !== 'semester' ? [key, o] : [key, Object.assign({}, o, { tuition: p.canLoan ? 'loan' : 'pay', living: Math.max(0, ...p.living) })];
 }
 
-const CHOOSERS = { need: byNeed, maxLoan };
+// 小遊戲全部完美，其他照需求
+const perfect = (g) => (g.pending.type === 'mini' ? ['perfect'] : byNeed(g));
+
+const CHOOSERS = { need: byNeed, maxLoan, perfect };
 
 // 把行動填進沒有被修課鎖住的格子，不夠就讀論文。還沒有教授時不能做的也改成讀論文
 function fit(g, list) {
@@ -160,6 +164,7 @@ function playGame(opts, plan, choose, until) {
       if (g.pending.type === 'plan') K.decide(g, 'apply', { plan: fit(g, plan(g)) });
       else if (g.pending.type === 'occupy') K.decide(g, 'apply', { cells: sacrifice(g) });
       else if (g.pending.type === 'exam' || g.pending.type === 'training') K.decide(g, choose(g)[0], { cells: sacrifice(g) });
+      else if (g.pending.type === 'mini') K.decide(g, choose(g)[0]);
       else K.decide(g, ...choose(g));
       continue;
     }

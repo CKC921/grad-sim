@@ -1,0 +1,141 @@
+/* 小遊戲和練習室。場地裡的尺寸是 360×400 的座標，畫面會再縮放（電腦版約 1.7 倍，手機約 0.9–1.1 倍） */
+.box.mini-box { width: 760px; padding: 26px 40px 28px; }
+.mini-top { display: flex; align-items: baseline; justify-content: space-between; }
+.mini-top h2 { font-size: 38px; }
+.mini-clock { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mini-bar { height: 10px; margin-top: 8px; background: var(--raised); border-radius: 5px; overflow: hidden; }
+.mini-bar i { display: block; height: 100%; background: var(--copper); }
+.mini-note { min-height: 44px; font-size: 27px; line-height: 44px; white-space: nowrap; }
+.mini-stage { position: relative; overflow: hidden; border-radius: 12px; }
+.mini-cover { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 20px 34px; text-align: center; background: var(--raised); }
+.mini-cover[hidden] { display: none; }
+.mini-icon { width: 240px; height: 180px; }
+.mini-how { font-size: 32px; line-height: 1.55; }
+.mini-keys, .mini-time { font-size: 25px; color: var(--silk-dim); }
+.mini-count { font-size: 130px; font-weight: 700; line-height: 1; }
+.mini-grade { font-size: 92px; font-weight: 700; line-height: 1.2; }
+.mini-grade.perfect { color: var(--progress); }
+.mini-grade.good { color: var(--money); }
+.mini-grade.fail { color: var(--insight); }
+.mini-reward { justify-content: center; font-size: 32px; }
+.box.mini-box .foot { min-height: 70px; margin-top: 18px; }
+.box.mini-box .foot .btn { font-size: 28px; }
+
+/* 場地 */
+.arena { position: relative; width: 360px; height: 400px; overflow: hidden; background: #0d2f28; font-size: 16px; line-height: 1.3; transform-origin: 0 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.arena > * { position: absolute; }
+.arena .layer { inset: 0; width: 360px; height: 400px; }
+.arena button { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0; font: inherit; color: var(--silk); background: var(--panel); border: 2px solid var(--line); border-radius: 10px; touch-action: none; }
+.arena button b { font-size: 19px; }
+.arena button.at { border-color: var(--copper); box-shadow: 0 0 0 3px var(--copper); }
+.arena button.main, .arena button.big.on { background: var(--copper); border-color: var(--copper); color: #1d1206; }
+.arena button.big b { font-size: 30px; }
+.arena button.big.off { background: #26302e; color: var(--silk-dim); }
+.arena kbd { font: inherit; font-size: 14px; color: inherit; opacity: 0.75; }
+.arena svg { pointer-events: none; }
+
+/* 各款 */
+.take { left: 0; right: 0; top: 40px; margin: 0; padding: 0; list-style: none; text-align: center; font-size: 19px; line-height: 1.9; }
+.arena .pad svg { width: 78px; height: 74px; }
+.arena .pad.lit { background: var(--silk); border-color: var(--silk); color: var(--mask); }
+.arena .pad kbd { position: absolute; left: 8px; top: 4px; }
+.arena .face { transition: transform 0.15s; }
+.fly, .word { transform: translate(-50%, -50%); padding: 5px 9px; font-size: 16px; font-weight: 700; white-space: nowrap; background: var(--copper); color: #1d1206; border-radius: 8px; }
+.fly.cheer { background: var(--money); border: 2px dashed #14391c; }
+.word { background: var(--silk); }
+.word.out { background: #5d6a68; color: var(--silk); font-weight: 400; border-radius: 20px; }
+.slider { display: grid; grid-template-columns: 48px 1fr; align-items: center; height: 50px; font-size: 17px; }
+.slider input { width: 100%; height: 50px; margin: 0; accent-color: var(--copper); touch-action: none; }
+.arena .bug { background: transparent; border-color: transparent; }
+.arena .bug svg { width: 64px; height: 54px; }
+.arena .feature { background: var(--money); border-color: var(--money); color: #14391c; font-weight: 700; font-size: 18px; }
+.arena .bug kbd, .arena .feature kbd { position: absolute; right: 2px; top: 0; }
+.splat { width: 60px; height: 50px; border: 5px dotted var(--favor); border-radius: 50%; pointer-events: none; animation: splat 0.4s forwards; }
+@keyframes splat { to { opacity: 0; transform: scale(1.5); } }
+.arena .wire { background: var(--panel); border-radius: 4px; }
+.arena .wire svg { width: 100%; height: 100%; transition: transform 0.12s; }
+.wire path { stroke: #6f8f86; stroke-width: 11; stroke-linecap: round; fill: none; }
+.wire.live path { stroke: var(--progress); }
+.port { width: 20px; height: 20px; background: var(--money); border-radius: 50%; }
+.hold { display: flex; align-items: center; justify-content: center; font-size: 19px; background: var(--copper); color: #1d1206; border-radius: 10px; }
+.arena .card3 { background: repeating-linear-gradient(45deg, #1c5145 0 8px, #174439 8px 16px); }
+.card3 .front { display: none; flex-direction: column; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; }
+.card3 .front i { width: 34px; height: 34px; background: var(--c); border-radius: 50%; }
+.arena .card3.up { background: var(--silk); color: var(--mask); }
+.card3.up .front { display: flex; }
+.arena .card3.ok { border-color: var(--money); opacity: 0.55; }
+.sheet { left: 10px; right: 10px; top: 24px; padding: 0; background: var(--silk); color: #17302a; border-radius: 6px; font-size: 18px; }
+.sheet p { display: grid; grid-template-columns: 78px 82px 82px 1fr; align-items: center; height: 74px; margin: 0; padding-left: 6px; border-top: 1px solid #a9b6ab; text-align: center; }
+.sheet p:first-child { height: 48px; border: 0; font-size: 16px; font-weight: 700; }
+.arena .cell { background: #fff; color: #17302a; flex-direction: row; gap: 6px; }
+.arena .cell b { font-size: 22px; }
+.watch { left: 80px; top: 24px; width: 200px; height: 200px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--panel); border: 8px solid var(--silk); border-radius: 50%; }
+.watch b { font-size: 56px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.deal, .call { left: 0; right: 0; top: 14px; margin: 0; text-align: center; font-size: 20px; }
+.call { font-size: 19px; }
+.call b { font-size: 26px; color: var(--progress); }
+.price { left: 0; right: 0; top: 60px; text-align: center; font-size: 22px; }
+.price b { font-size: 76px; line-height: 1.1; }
+.tries { left: 10px; right: 10px; top: 168px; margin: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.tries span { padding: 2px 8px; background: var(--panel); border-radius: 6px; }
+.arena .book { background: var(--c); border: 0; border-left: 7px solid rgba(255, 255, 255, 0.25); border-radius: 4px 4px 0 0; }
+.arena .book b { font-size: 19px; text-align: center; line-height: 1.25; }
+.shelf { left: 0; right: 0; height: 8px; background: var(--copper); }
+.touch { inset: 0; z-index: 2; }
+.basket { top: 340px; width: 116px; height: 50px; margin-left: -58px; text-align: center; line-height: 46px; font-size: 18px; font-weight: 700; background: var(--copper); color: #1d1206; border-radius: 4px 4px 22px 22px; }
+.event { left: 14px; right: 14px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: var(--silk); color: #17302a; border-radius: 8px; border: 3px solid transparent; cursor: grab; }
+.event b { flex: 0 0 116px; font-size: 18px; }
+.event span { font-size: 17px; }
+.event.at { border-color: var(--copper); }
+.event.hold { z-index: 1; background: #fff3c9; }
+
+/* 練習室 */
+#practice-screen { padding: 44px 90px; }
+.room-head { display: flex; align-items: center; gap: 30px; padding-right: 90px; }
+.room-head h1 { flex: 1; font-size: 52px; }
+.room-head p { font-size: 27px; color: var(--silk-dim); }
+.room-tabs { display: flex; gap: 14px; margin-top: 26px; }
+.room-tabs .btn { flex: 1; font-size: 28px; }
+.room-tabs .btn[aria-pressed="true"] { background: var(--silk); border-color: var(--silk); color: var(--mask); font-weight: 700; }
+.room { display: grid; grid-template-columns: repeat(5, 1fr); gap: 22px; margin-top: 28px; }
+.room button { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 10px 22px; font: inherit; color: var(--silk); background: var(--panel); border: 2px solid var(--line); border-radius: 12px; }
+.room button:hover { background: var(--raised); }
+.room .mini-icon { width: 170px; height: 128px; }
+.room b { font-size: 30px; }
+.room small { font-size: 24px; color: var(--silk-dim); }
+.room small.perfect { color: var(--progress); }
+.room small.good { color: var(--money); }
+
+.mobile .box.mini-box { padding: 10px 8px 0; }
+.mobile .mini-top { padding: 0 52px 0 6px; }
+.mobile .mini-top h2 { font-size: 19px; line-height: 40px; }
+.mobile .mini-clock { font-size: 17px; }
+.mobile .mini-bar { height: 6px; margin-top: 2px; }
+.mobile .mini-note { min-height: 28px; font-size: 15px; line-height: 28px; padding: 0 4px; }
+.mobile .mini-cover { gap: 12px; padding: 12px 18px; }
+.mobile .mini-icon { width: 130px; height: 98px; }
+.mobile .mini-how { font-size: 18px; }
+.mobile .mini-keys { display: none; }
+.mobile .mini-time { font-size: 15px; }
+.mobile .mini-count { font-size: 72px; }
+.mobile .mini-grade { font-size: 50px; }
+.mobile .mini-reward { font-size: 18px; }
+.mobile .box.mini-box .foot { min-height: 66px; margin: 6px -8px -16px; padding: 8px 8px 10px; }
+.mobile .box.mini-box .foot .btn { font-size: 17px; }
+.mobile #practice-screen { padding: calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom)); }
+.mobile .room-head { flex-wrap: wrap; gap: 4px 12px; padding-right: 52px; }
+.mobile .room-head h1 { flex: 1 1 60%; font-size: 24px; line-height: 44px; }
+.mobile .room-head p { flex: 1 1 100%; order: 3; font-size: 15px; }
+.mobile .room-tabs { flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mobile .room-tabs .btn { flex: 1 1 30%; padding: 4px; font-size: 15px; }
+.mobile .room { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.mobile .room button { gap: 4px; padding: 12px 6px 10px; }
+.mobile .room .mini-icon { width: 92px; height: 69px; }
+.mobile .room b { font-size: 16px; }
+.mobile .room small { font-size: 14px; }
+
+.title-foot { display: flex; gap: 24px; }
+.mobile .title-foot { width: 100%; flex-direction: column; gap: 10px; }
+@media (prefers-reduced-motion: reduce) {
+  .splat, .arena .face, .arena .wire svg { animation-duration: 0.01s; transition: none; }
+}

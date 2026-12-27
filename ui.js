@@ -10,6 +10,8 @@
   const PROFESSOR = globalThis.GS_PROFESSOR;
   const VIEW = globalThis.GS_VIEW;
   const SOUND = globalThis.GS_SOUND;
+  const MINI = globalThis.GS_MINI;
+  const MTEXT = globalThis.GS_MINI_TEXT;
   const $ = (id) => document.getElementById(id);
 
   const MONTH_MS = 6000; // 1× 一個月幾毫秒
@@ -59,6 +61,13 @@
     if (!now || !now.length) return;
     try { localStorage.setItem(RECENT_KEY, JSON.stringify([now].concat(older).slice(0, C.recentRate.length))); } catch (e) { /* 存不了就算了 */ }
   }
+  // 最近 2 場玩過的小遊戲，下一場先挑沒玩過的
+  const MINIS_KEY = 'grad-sim-minis-recent';
+  const loadMinis = () => { const x = MINI.store.get(MINIS_KEY, []); return Array.isArray(x) ? x.filter(Array.isArray).slice(0, 2) : []; };
+  function saveMinis() {
+    const now = game.mini.played.filter((x) => x.grade !== 'skip').map((x) => x.id);
+    if (older && now.length) MINI.store.set(MINIS_KEY, [now].concat(loadMinis()).slice(0, 2));
+  }
 
   /* ---------------- 格式 ---------------- */
   const num = (n) => (Math.round(n * 10) / 10).toLocaleString('en-US').replace('-', '−');
@@ -93,7 +102,7 @@
 
   /* ---------------- 畫面切換 ---------------- */
   function show(screen) {
-    for (const id of ['title-screen', 'opening-screen', 'play-screen', 'end-screen']) $(id).hidden = id !== screen;
+    for (const id of ['title-screen', 'opening-screen', 'practice-screen', 'play-screen', 'end-screen']) $(id).hidden = id !== screen;
   }
 
   function showTitle() {
@@ -106,10 +115,16 @@
         <p class="kind">指導教授：已讀，尚未回覆</p>
       </div>
       <div class="view-pick" role="group" aria-label="${T.view.ask}"><span>${T.view.ask}</span>${viewButtons()}</div>
-      <button class="btn primary big" id="enter">報到</button>
+      <div class="title-foot"><button class="btn primary big" id="enter">報到</button><button class="btn big" id="practice">${MTEXT.room.title}</button></div>
       <p class="version">${C.version}</p>`;
     wireView($('title-screen'));
+    $('practice').onclick = () => showPractice();
     $('enter').onclick = () => (GUIDE.needed() ? GUIDE.cards(showOpening, showOpening) : showOpening());
+  }
+
+  function showPractice(o) {
+    show('practice-screen');
+    globalThis.GS_PRACTICE.start($('practice-screen'), showTitle, o);
   }
 
   /* ---------------- 電腦版和手機版：開頭和選單都能切換，不動到進度 ---------------- */
@@ -133,7 +148,8 @@
     origin = o;
     player = { name: o.name, mode: o.mode };
     older = o.game || o.seed !== undefined ? null : loadRecent();
-    game = o.game || K.createGame({ recent: recentMap(older || []), background: o.background, living: o.living, field: o.field, seed: o.seed, prof: o.prof, gender: o.gender });
+    game = o.game || K.createGame({ recent: recentMap(older || []), recentMinis: older ? loadMinis().flat() : [], background: o.background, living: o.living, field: o.field, seed: o.seed, prof: o.prof, gender: o.gender });
+    K.setMinis(game, !MINI.settings.off);
     $('gpa-detail').hidden = true;
     setText();
     shown = null;
@@ -188,14 +204,25 @@
     });
   }
 
-  // 「？」選單：重看教學、換版面
+  const pair = (key, on, text) => `<button class="btn" data-pick data-mini="${key}" data-on="${on}" aria-pressed="${!!MINI.settings[key] === on}">${MTEXT.menu[text]}</button>`;
+  // 「？」選單：重看教學、換版面、小遊戲設定
   function openMenu() {
     if (modal || !game || game.over) return;
     openModal('menu', `<h2>選單</h2>
       <div class="pick-row"><b>${T.view.title}</b><div class="view-pick">${viewButtons()}</div></div>
+      <div class="pick-row"><b>${MTEXT.menu.title}</b><div class="view-pick">${pair('off', false, 'on')}${pair('off', true, 'off')}</div></div>
+      <div class="pick-row"><b></b><div class="view-pick">${pair('slow', false, 'normal')}${pair('slow', true, 'slow')}</div></div>
       <div class="pick-row"><b>教學</b><div><button class="btn" id="menu-guide">重看教學</button></div></div>
       <div class="foot"><button class="btn primary" id="ok">回到遊戲</button></div>`, (e) => { if (e.key === 'Escape') resume(); });
     wireView($('modal'));
+    const list = $('modal').querySelectorAll('[data-mini]');
+    list.forEach((b) => {
+      b.onclick = () => {
+        MINI.set(b.dataset.mini, b.dataset.on === 'true');
+        K.setMinis(game, !MINI.settings.off);
+        list.forEach((x) => x.setAttribute('aria-pressed', String(String(MINI.settings[x.dataset.mini]) === x.dataset.on)));
+      };
+    });
     $('menu-guide').onclick = () => { closeModal(); replayGuide(); };
     $('ok').onclick = resume;
     focusOn('ok');
@@ -275,6 +302,7 @@
   function afterStep() {
     if (game.slowDown && speed !== 1) setSpeed(1);
     saveRecent();
+    saveMinis();
     render(true);
     if (game.month === C.time.gradMonth + 1 && !game.running && !game.pending && !game.over) SOUND.cue('overtime');
     if (game.over) {
@@ -878,6 +906,9 @@
     } else if (e.kind === 'occupy') {
       text = [...new Set(e.items.map(shortReason))].join('、');
       chosen = `犧牲了：${e.items.map((x) => T.actions[x.was].name).join('、')}`;
+    } else if (e.kind === 'mini') {
+      text = fill(MTEXT.log, { name: MINI.nameOf(e.id) });
+      chosen = `評價：${MINI.gradeName(e.grade)}`;
     } else if (e.kind === 'ongoing') {
       text = e.id === 'ease' ? T.ongoing.easeLog : fill(T.ongoing.log, { name: ongoingName(e) });
     } else text = fill(T.notes[e.id], e.call ? { who: callerName(e.call) } : e.data || {});
@@ -901,7 +932,7 @@
     SOUND.stop();
     if (gentle) SOUND.cue('soft');
     else if (kind === 'exam') SOUND.cue('exam');
-    else if (['choice', 'semester', 'occupy', 'shop'].includes(kind)) SOUND.cue('popup');
+    else if (['choice', 'semester', 'occupy', 'shop', 'mini-box'].includes(kind)) SOUND.cue('popup');
     modal = kind;
     modalKeys = keys || null;
     $('waiting').hidden = true;
@@ -913,6 +944,7 @@
 
   function closeModal() {
     SOUND.stop();
+    MINI.stop();
     modal = null;
     modalKeys = null;
     $('modal').hidden = true;
@@ -960,6 +992,7 @@
     if (p.type === 'semester') return openSemester();
     if (p.type === 'call') return p.stage === 'ring' ? openRing(p) : openTalk(p);
     if (p.type === 'prof') return openProfessor();
+    if (p.type === 'mini') return openMini(p);
     const head = choiceHead(p);
     const items = p.options.map((o) => {
       if (p.type === 'event') return { label: EVENTS[p.id].options[+o.key].label, hint: hints(o) };
@@ -1029,6 +1062,26 @@
       }
       confirm = true; // 能做的事變了，先讓玩家看過配置
       resume();
+    });
+  }
+
+  /* ---------------- 小遊戲：玩法在 minigame.js 和 games/，這裡只把評價交給核心 ---------------- */
+  function openMini(p) {
+    let r = null;
+    openModal('mini-box', '');
+    MINI.play($('modal').querySelector('.box'), p.id, {
+      seed: p.seed, level: p.level, prof: p.prof,
+      onGrade(grade) {
+        r = K.decide(game, grade);
+        const m = r.mini || r; // 期末考的考前衝刺，回傳的是考試結果
+        return fx(Object.assign({}, m.delta, { grade: m.reward.grade || 0 })) + (m.reward.oral ? `<span>${MTEXT.oral} ${signed(m.reward.oral)}</span>` : '');
+      },
+      onClose() {
+        if (p.opening) confirm = true;
+        if (r.type !== 'exam') return resume();
+        openModal('exam', `<div class="top"><h2>${T.choices.exam[r.id].title}</h2><button id="hide" hidden></button></div><div class="after"></div>`);
+        showExam(r);
+      }
     });
   }
 
@@ -1228,7 +1281,8 @@
     $('hide').onclick = hideChoice;
     $('apply').onclick = () => {
       const r = K.decide(game, how ? prep : 'apply', { cells: picked });
-      if (how) showExam(r);
+      if (r.type === 'wait') resume(); // 先玩考前衝刺，再看成績
+      else if (how) showExam(r);
       else resume();
     };
     draw();
@@ -1337,6 +1391,8 @@
   addEventListener('resize', fit);
   fit();
   const demo = globalThis.GS_DEMO.parse(location.search);
-  if (demo && (demo.month || demo.jobs)) startDemo(demo);
+  const direct = new URLSearchParams(location.search); // game=S1 直接打開一款，錄影用。seed 可以指定題目
+  if (MINI.games[direct.get('game')]) showPractice({ game: direct.get('game'), seed: Math.round(Number(direct.get('seed'))) || 0 });
+  else if (demo && (demo.month || demo.jobs)) startDemo(demo);
   else showTitle();
 })();

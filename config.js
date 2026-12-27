@@ -5,7 +5,7 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
-  version: 'v2-rc4', // 顯示在開頭畫面，回報問題時用
+  version: 'v2-rc5', // 顯示在開頭畫面，回報問題時用
 
   time: {
     slots: 4,
@@ -286,6 +286,49 @@ globalThis.GS_CONFIG = {
   shortChance: 0.6,
   // 最近 3 場看過的事件和電話，權重乘上這個數（依序是上一場、上上場、再上一場）。只有一般玩家的瀏覽器會記
   recentRate: [0.02, 0.1, 0.35],
+
+  /* ---- 小遊戲 ----
+   * ready 是已經做好的款式，skill 是領域小遊戲會加的能力。
+   * slots 是出現的時段：在 from 到 to 之間出現一次，那段時間排不進去就往後補，late 是最多晚幾個月。
+   * 優先放在本來就不抽事件的月份（考試、里程碑），其他月份會取代當月的隨機事件。
+   * apart 是兩次至少差幾個月，gap 是這麼多個月沒有時優先補上，max 是整場上限 */
+  mini: {
+    ready: ['C1', 'C2', 'C3', 'C4', 'S1', 'S2', 'S3', 'B1', 'B4', 'B10', 'M1', 'M2', 'M10', 'H1', 'H2', 'H6'],
+    fields: { stem: 'S', bio: 'B', biz: 'M', hum: 'H' },
+    skill: {
+      S1: 'exp', S2: 'insight', S3: 'exp', S4: 'exp', S5: 'exp', S6: 'lit', S7: 'exp', S8: 'lit', S9: 'insight', S10: 'exp',
+      B1: 'exp', B2: 'insight', B3: 'insight', B4: 'exp', B5: 'exp', B6: 'exp', B7: 'insight', B8: 'exp', B9: 'insight', B10: 'lit',
+      M1: 'lit', M2: 'insight', M3: 'lit', M4: 'exp', M5: 'insight', M6: 'exp', M7: 'exp', M8: 'lit', M9: 'insight', M10: 'insight',
+      H1: 'lit', H2: 'exp', H3: 'lit', H4: 'exp', H5: 'exp', H6: 'lit', H7: 'exp', H8: 'insight', H9: 'lit', H10: 'insight'
+    },
+    max: 15, apart: 2, gap: 4, late: 3,
+    eventPace: 0.46, // 事件數低於「月份 × 這個數」時，小遊戲不取代當月事件，兩個都出現
+    nodFrom: 6, // C3 教授點頭從第幾個月開始，要那個月有放 meeting
+    common: ['C5', 'C7', 'C8', 'C9', 'C10'],
+    slots: [
+      { kind: 'field', from: 7, to: 9 }, // 碩一下
+      { kind: 'field', from: 10, to: 12 }, // 碩一暑假
+      { kind: 'field', from: 13, to: 16 }, // 碩二上
+      { kind: 'field', from: 17, to: 17 }, // 寒假。碩一寒假緊接著期末考的 C2，所以放碩二寒假
+      { kind: 'field', from: 18, to: 21 }, // 碩二下
+      { kind: 'common', from: 20, to: 24 }, // 碩二
+      { kind: 'field', from: 25, to: 30 }, { kind: 'common', from: 26, to: 30 }, // 延畢後每 6 個月各一次
+      { kind: 'field', from: 31, to: 36 }, { kind: 'common', from: 32, to: 36 }
+    ],
+    // 完美和不錯才有獎勵。field 的 skill 會換成那一款的能力；沒有教授時 progress 改成 lit
+    rewards: {
+      field: { perfect: { progress: 1, skill: 2 }, good: { progress: 0.5, skill: 1 } }, // 原本進度是 2 和 1，全部完美時太簡單，調降 1 輪
+      C1: { perfect: { grade: 3 }, good: { grade: 1 } },
+      C2: { perfect: { grade: 4 }, good: { grade: 2 } },
+      C3: { perfect: { favor: 4 }, good: { favor: 2 } },
+      C4: { perfect: { oral: 2 }, good: { oral: 1 } },
+      C5: { perfect: { money: 2000 }, good: { money: 1000 } },
+      C7: { perfect: { sanity: 4 }, good: { sanity: 2 } },
+      C8: { perfect: { money: 1000 }, good: { money: 500 } },
+      C9: { perfect: { progress: 1.5 }, good: { progress: 0.5 } },
+      C10: { perfect: { stress: -4 }, good: { stress: -2 } }
+    }
+  },
 
   /* ---- 來電 ----
    * count 是前兩年的通數（隨機其中一個），念到 extra 的每個月份之後再多一通，整場最多 max 通。good 是好消息的機率。

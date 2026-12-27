@@ -5,6 +5,7 @@
  *   index.html?demo=1&prof=demon&seed=7     指定教授類型，轉盤一定會抽到
  * 其他參數：gender=male|female、prof=angel|demon、background=rich|middle|self|support、living=rent|family、field=stem|bio|biz|hum（理工資訊、醫藥生農、商管法政、人文社會）
  *   event=代號、call=代號    指定出現某個事件或電話，例如 event=cookie、call=lotto（頭獎）。沒寫 month 就從第 15 個月開始
+ *   ?game=S1&seed=7         直接打開一款小遊戲（不用寫 demo=1），seed 指定題目
  * 中途的狀態是自動玩家照正式規則從第 1 個月玩過來的，所以學分、成績、貸款都對得上。 */
 globalThis.GS_DEMO = (function () {
   'use strict';
