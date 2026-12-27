@@ -833,10 +833,10 @@ globalThis.GS_CORE = (function () {
     (!table[id].fields || table[id].fields.includes(g.field)) && matches(g, table[id].when);
 
   // 等一下會被接住，或存款見底要去打工
-  function urgentNow(g) {
+  function urgentNow(g, more) {
     if (g.stats.stress >= C.stress.max || (g.stats.money <= 0 && !g.broke)) return true;
     const room = C.stops.room;
-    return windowsNow(g) > 0 && (g.stats.stress >= room.stress || (g.stats.money <= room.money && !g.broke));
+    return windowsNow(g) + (more || 0) > 0 && (g.stats.stress >= room.stress || (g.stats.money <= room.money && !g.broke));
   }
 
   // 7. 里程碑。開學那個月不排
@@ -882,6 +882,8 @@ globalThis.GS_CORE = (function () {
     const free = (m) => !!examOf(g, m); // 考試月本來就不抽事件
     if (g.month >= C.time.gradMonth && g.stats.progress >= C.oral.progress - M.nearOral && miniReady(g, 'C4')) return; // 這個月可能就口試，留給 C4
     const now = g.stops.some((x) => NO_EVENT.includes(x));
+    // 一般事件落後時，當月最後一個視窗留給事件，小遊戲寧可少出現
+    if (!now && (windowsNow(g) === MAX_WINDOWS - 1 || urgentNow(g, 1)) && g.tally.events < g.month * M.eventPace) return;
     for (let i = 0; i < M.slots.length; i++) {
       const s = M.slots[i];
       if (g.mini.slots.includes(i) || g.month < s.from || g.month > s.to + M.late) continue;

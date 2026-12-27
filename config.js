@@ -5,7 +5,7 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
-  version: 'v2-rc7', // 顯示在開頭畫面，回報問題時用
+  version: 'v2-rc7-fix', // 顯示在開頭畫面，回報問題時用
 
   time: {
     slots: 4,
