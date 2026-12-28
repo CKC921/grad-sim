@@ -288,3 +288,15 @@
 @media (prefers-reduced-motion: reduce) {
   .arena .rack.run svg, .rotor.spin, .rotor.bad { animation: none; }
 }
+
+/* 示範、試玩、再挑戰 */
+.mini-demo { width: 100%; }
+.mini-demo svg { display: block; width: 100%; max-height: 330px; background: #0d2f28; border-radius: 12px; }
+.mini-tip { min-height: 44px; margin-top: -44px; padding: 0 14px; font-size: 27px; font-weight: 700; line-height: 44px; background: var(--copper); color: #1d1206; border-radius: 8px; position: relative; z-index: 4; }
+.mini-tip[hidden] { display: none; }
+.arena .code { inset: 0; margin: 0; padding: 10px 12px; font: 15px/27px Consolas, 'Noto Sans Mono CJK TC', monospace; color: #8fd6bd; opacity: 0.2; white-space: pre; pointer-events: none; }
+.arena button .tap { display: none; }
+.mobile .arena button .pc { display: none; }
+.mobile .arena button .tap { display: block; }
+.mobile .mini-demo svg { max-height: 200px; }
+.mobile .mini-tip { min-height: 28px; margin-top: -28px; font-size: 15px; line-height: 28px; }

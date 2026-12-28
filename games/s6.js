@@ -28,7 +28,7 @@ GS_MINI.add('S6', {
       s.extra += s.moves - s.need;
       s.n += 1;
       a.hit();
-      if (s.n === 3) return a.end(a.left() >= a.limit * 0.25 ? 'perfect' : 'good');
+      if (s.n === 3) return a.end(a.spare(0.25) ? 'perfect' : 'good');
       s.wait = true;
       a.after(0.35, () => { s.wait = false; next(); });
     }));

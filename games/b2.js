@@ -40,7 +40,7 @@ GS_MINI.add('B2', {
     const pick = (x, y) => {
       const t = want[s.n];
       const d = Math.hypot(x - t.x, y - t.y);
-      if (d < 34) { s.n += 1; a.snd('focus'); a.hit(); if (s.n === 3) return a.end(a.left() >= a.limit * 0.15 ? 'perfect' : 'good'); next(); }
+      if (d < 34) { s.n += 1; a.snd('focus'); a.hit(); if (s.n === 3) return a.end(a.spare(0.15) ? 'perfect' : 'good'); next(); }
     };
     let from = null;
     a.drag(layer, {

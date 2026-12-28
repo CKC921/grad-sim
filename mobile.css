@@ -79,8 +79,11 @@
 .mobile #m-bar p { font-size: 15px; line-height: 1.3; }
 .mobile #m-bar .btn { padding: 0; font-weight: 700; }
 .mobile .m-stats { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1fr 1.35fr; gap: 10px; margin-right: -46px; }
-.mobile .m-stats > div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; min-width: 0; font-size: 14px; line-height: 1.35; white-space: nowrap; }
-.mobile .m-stats b { font-size: 16px; font-variant-numeric: tabular-nums; }
+.mobile .m-goal { grid-column: 1 / -1; margin-right: -46px; color: var(--copper); }
+.mobile .m-stats > button { min-height: 44px; padding: 0; background: transparent; border: 0; text-align: left; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; min-width: 0; font-size: 14px; line-height: 1.35; white-space: nowrap; }
+.mobile .m-stats .ico { width: 1em; height: 1em; margin-right: 3px; }
+.mobile .m-stats b { font-size: 15px; font-variant-numeric: tabular-nums; }
+@media (max-width: 372px) { .mobile .m-stats { gap: 8px; } .mobile .m-stats .ico { display: none; } }
 .mobile .m-stats .bar { width: 100%; height: 5px; }
 .mobile .m-stats .low b::after { content: "!"; margin-left: 2px; }
 .mobile #m-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--panel); border-bottom: 2px solid var(--line); }
@@ -119,21 +122,27 @@
 .mobile [data-card="student"] { order: 6; }
 
 /* 配置 */
-.mobile .slots { grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.mobile .slots { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .mobile #plan .slots { gap: 8px; margin-top: 6px; }
 .mobile .slot, .mobile #plan .slot { height: auto; min-height: 58px; padding: 4px 2px; font-size: 15px; line-height: 1.25; border-width: 2px; }
+.mobile #plan .slot { white-space: normal; }
+.mobile #plan .slot .ico { display: block; width: 24px; height: 24px; margin: 0 auto 2px; }
 .mobile .slot.tall, .mobile .box.exam .slot.tall { height: auto; min-height: 72px; }
 .mobile .slot small { font-size: 14px; }
 .mobile .slot em { position: static; display: block; margin-top: 2px; padding: 0 2px; font-size: 14px; }
 .mobile #plan .line { flex-direction: column; gap: 2px; font-size: 15px; }
 .mobile #plan .line span { white-space: normal; }
+.mobile #plan .line span button { min-height: 44px; }
+.mobile #plan .line > span { margin: -8px 0; }
 .mobile #plan .acts { grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-.mobile #plan .act { min-height: 74px; padding: 6px 10px 8px; }
-.mobile #plan .act b { font-size: 16px; }
-.mobile .act .note { display: block; font-size: 14px; line-height: 1.3; color: var(--silk-dim); }
+.mobile #plan .act { grid-template-columns: 32px 1fr; column-gap: 8px; min-height: 74px; padding: 6px 8px; }
+.mobile #plan .act b { font-size: 16px; padding-right: 30px; }
+.mobile .tip-dot { right: 0; top: 0; width: 44px; height: 44px; font-size: 18px; border-color: transparent; }
+.mobile #goal { display: none; }
 .mobile #plan .act .fx { font-size: 14px; gap: 0 8px; }
-.mobile #plan .forecast { display: block; min-height: 0; margin-top: 10px; padding: 8px 12px; }
-.mobile #plan .forecast span:first-child { font-size: 14px; }
+.mobile #plan .forecast { flex-wrap: wrap; gap: 2px 10px; min-height: 0; margin-top: 10px; padding: 8px 12px; }
+.mobile #plan .forecast > span:first-child { flex: 1; font-size: 14px; }
+.mobile #plan .forecast .fx { order: 3; flex: 1 1 100%; }
 .mobile #plan .forecast .fx { font-size: 15px; }
 .mobile #plan .forecast .fx span { font-size: 15px; }
 .mobile #ongoing { padding: 8px 14px 10px; }
@@ -141,27 +150,61 @@
 .mobile #ongoing li { flex-wrap: wrap; gap: 0 10px; margin-top: 4px; font-size: 15px; }
 .mobile #ongoing li .fx { order: 3; flex: 1 1 100%; }
 .mobile #ongoing li small { margin-left: auto; font-size: 14px; }
-.mobile #delta p, .mobile #oral p, .mobile #skills p { font-size: 14px; }
+.mobile #delta p { font-size: 14px; }
+.mobile #log-all { right: 44px; top: 1px; min-height: 44px; }
+.mobile #delta ul { font-size: 15px; gap: 2px 14px; }
 
 /* 狀態 */
+.mobile .stat { grid-template-columns: 58px 1fr; column-gap: 12px; }
+.mobile .gauge { height: 44px; }
+.mobile .gauge svg { width: 54px; }
+.mobile .gauge .ico { width: 36px; height: 36px; }
+.mobile .stat .head { min-height: 44px; }
+.mobile .stat .head > button { min-width: 44px; min-height: 44px; }
+.mobile #stat-sanity .extra { font-size: 14px; }
 .mobile .stat .num { font-size: 22px; }
 .mobile .stat small { font-size: 14px; }
-.mobile .stat .btn.small { min-height: 44px; }
 .mobile .float { display: none; }
-.mobile .need { grid-template-columns: 44px 1fr 104px; }
+.mobile #skills .skill { grid-template-columns: 22px 96px 1fr 40px; }
 .mobile .skill { grid-template-columns: 110px 1fr 44px; }
+.mobile .road { height: 52px; }
+.mobile .road .bar { top: 18px; right: 72px; height: 14px; }
+.mobile .road .num { top: 8px; font-size: 20px; line-height: 34px; }
+.mobile .flag { top: 8px; left: calc((100% - 72px) * var(--at)); width: 34px; height: 34px; margin-left: -17px; border-width: 2px; }
+.mobile .flag .ico { width: 18px; height: 18px; }
+.mobile .gate p { font-size: 14px; }
+.mobile #wallet .total > button:first-child { min-width: 44px; min-height: 44px; font-size: 24px; }
 .mobile #wallet .total { align-items: center; }
 .mobile #wallet .num, .mobile #wallet .total .num.long { font-size: 22px; }
-.mobile #student .photo { width: 84px; }
-.mobile #student dl { white-space: normal; }
-.mobile #student .wide .btn { padding: 4px 12px; }
-.mobile .prof-line small { font-size: 14px; }
-.mobile #people dl { grid-template-columns: auto 1fr; line-height: 1.6; }
-.mobile #money-detail, .mobile #gpa-detail { position: fixed; left: 12px; right: 12px; top: auto; bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 3; width: auto; max-width: 616px; max-height: 62dvh; margin: 0 auto; padding: 14px 16px; overflow-y: auto; }
-.mobile #money-detail h2, .mobile #gpa-detail h2 { font-size: 17px; }
-.mobile #money-detail p, .mobile #gpa-detail p { font-size: 14px; }
-.panel-close { display: none; }
-.mobile .panel-close { display: block; width: 100%; margin-top: 10px; }
+.mobile #student .photo { width: 76px; align-self: flex-start; }
+.mobile #student > div > b { font-size: 18px; }
+.mobile #student [data-info], .mobile #skills .skill { min-height: 44px; }
+.mobile #people .face small { font-size: 14px; }
+.mobile .face > svg:first-child { width: 54px; height: 54px; }
+.mobile .face .hearts { font-size: 14px; }
+.mobile .face .levels { width: 60px; }
+.mobile #people .say { font-size: 15px; }
+.mobile #pop { position: fixed; left: 10px !important; right: 10px; top: auto !important; bottom: calc(80px + env(safe-area-inset-bottom)); width: auto; max-width: 616px; max-height: 66dvh; margin: 0 auto; padding: 14px 16px; }
+.mobile #pop h2 { font-size: 19px; }
+.mobile #pop h2 small, .mobile #pop .info dt, .mobile #pop .sums ~ p { font-size: 14px; }
+.mobile #pop .rows li { grid-template-columns: 104px 1fr; }
+.mobile #pop .pop-close { width: 100%; }
+.mobile #pop #meet { font-size: 17px; }
+.mobile .crew-head { gap: 12px; }
+.mobile .crew-head > svg { width: 68px; }
+.mobile .crew-head .hearts { font-size: 22px; }
+.mobile .cmp { gap: 0 4px; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
+.mobile .cmp-col .ico { width: 1em; height: 1em; margin: 0; }
+.mobile .cmp-col .prof-pic { max-width: 100%; }
+.mobile .cmp-col { padding: 4px; border-width: 2px; }
+.mobile .cmp-col .prof-pic, .mobile .cmp-col > i { height: 56px; }
+.mobile .ico.big { width: 30px; height: 30px; }
+.mobile .cmp-col p, .mobile .cmp-col > b { font-size: 14px; }
+.mobile .meet .cmp, .mobile .meet .cmp-how, .mobile .meet .cmp-perks { font-size: 15px; }
+.mobile .meet .cmp-perks { grid-template-columns: 1fr; }
+.mobile #toast { left: 10px; right: 10px; top: calc(118px + env(safe-area-inset-top)); width: auto; transform: none; }
+.mobile #toast > div { gap: 12px; padding: 10px 14px; font-size: 15px; }
+.mobile #toast svg { width: 48px; }
 
 /* 紀錄 */
 .mobile #log { overflow: visible; }
@@ -191,6 +234,7 @@
 .mobile .pick-row > b br { display: none; }
 .mobile .pick-row > div { grid-auto-flow: row; grid-template-columns: 1fr 1fr; gap: 8px; }
 .mobile .pick-row > .view-pick { display: grid; }
+.mobile .wiki .view-pick .btn { font-size: 16px; }
 .mobile .pick, .mobile .pick-row.courses .pick { min-height: 52px; padding: 8px 6px; font-size: 16px; border-width: 2px; }
 .mobile .pick small { font-size: 14px; }
 .mobile .box.semester .pick-row:nth-last-of-type(2) { margin-bottom: 4px; }
@@ -236,7 +280,7 @@
 .mobile .quote { padding: 14px 18px; font-size: 20px; border-width: 3px; }
 .mobile .prof .wheel-frame { width: min(100%, 420px); height: auto; aspect-ratio: 1; margin-top: 12px; }
 .mobile .meet { display: block; width: 100%; }
-.mobile .meet .prof-pic { width: 130px; margin: 0 auto; }
+.mobile .meet > .prof-pic { width: 104px; margin: 0 auto; }
 .mobile .meet h1 { margin: 2px 0 6px; font-size: 32px; }
 .mobile .meet .story { font-size: 16px; }
 .mobile .meet ul { gap: 6px; margin-top: 12px; }
@@ -291,17 +335,74 @@
 .mobile .scope text { font-size: 40px; }
 
 /* ---- 新手引導 ---- */
+
+.mobile .memoir { width: 100%; gap: 14px; padding: 16px; box-sizing: border-box; }
+.mobile .memoir .when { font-size: 16px; }
+.mobile .memoir-pic { width: 220px; }
+.mobile .memoir ol { min-height: 170px; }
+.mobile .memoir li { font-size: 20px; gap: 12px; }
+.mobile .memoir li .icon, .mobile .memoir li svg { width: 34px; height: 34px; }
+.mobile .memoir.still li { font-size: 15px; }
+.mobile .memoir-foot { gap: 16px; }
+.mobile .memoir .dots { gap: 5px; }
+.mobile .memoir .dots b { width: 8px; height: 8px; }
+
+/* ---------- 新手教學和小百科 ---------- */
 .mobile #guide.cards { padding: 12px; }
-.mobile .guide-card { width: 100%; min-height: 0; max-height: 100%; padding: 22px 18px 14px; overflow-y: auto; border-width: 2px; }
+.mobile .guide-card { width: 100%; max-height: 100%; padding: 20px 16px 14px; overflow-y: auto; border-width: 2px; box-sizing: border-box; }
 .mobile .guide-card h2 { font-size: 26px; padding-right: 44px; }
-.mobile .guide-card .story { margin-top: 10px; font-size: 17px; }
-.mobile .guide-card ul { gap: 8px; margin-top: 14px; }
-.mobile .guide-card li { grid-template-columns: 1fr auto; gap: 0 8px; padding: 8px 12px; font-size: 15px; }
-.mobile .guide-card li em { grid-row: 2; }
-.mobile .guide-card li b { grid-row: 1 / 3; grid-column: 2; align-self: center; font-size: 17px; }
-.mobile .guide-card .foot { padding-top: 18px; font-size: 15px; }
+.mobile .guide-card p { font-size: 17px; gap: 6px; }
+.mobile .guide-card p .ico { width: 24px; height: 24px; }
+.mobile .guide-card .g-need span:nth-of-type(2) { margin-left: 18px; }
+.mobile .guide-card .g-time { font-size: 15px; margin-top: 8px; text-align: center; }
+.mobile .guide-card .story { font-size: 17px; margin-top: 16px; padding: 12px 8px; }
+.mobile .guide-card .foot { margin-top: 18px; font-size: 16px; }
+.mobile .guide-card .foot .btn { flex: 1; min-height: 48px; padding: 8px; }
+.mobile .g-map { height: 112px; margin: 16px 10px 8px; }
+.mobile .g-map .road { top: 24px; height: 8px; }
+.mobile .g-map em { width: 54px; height: 54px; border-width: 3px; }
+.mobile .g-map em .ico { width: 28px; height: 28px; }
+.mobile .g-map span > b { font-size: 20px; margin-top: 3px; }
+.mobile .g-map small { font-size: 14px; }
 .mobile .spot { border-width: 3px; }
-.mobile .tip { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; padding: 14px 16px; border-width: 2px; }
-.mobile .tip.top { top: calc(58px + env(safe-area-inset-top)); bottom: auto; }
+.mobile .tip { left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); width: auto; padding: 12px 14px; border-width: 2px; }
+.mobile .tip.top { top: calc(10px + env(safe-area-inset-top)); bottom: auto; }
 .mobile .tip h2 { font-size: 19px; }
-.mobile .tip p { margin: 6px 0 12px; font-size: 16px; }
+.mobile .tip p { margin: 4px 0 10px; font-size: 16px; }
+.mobile #modal .lesson { margin-right: 46px; }
+.mobile #guide.tour .foot .btn { min-height: 44px; padding: 6px 18px; font-size: 16px; }
+.mobile .g-pic { min-height: 54px; margin-bottom: 6px; gap: 8px; }
+.mobile .g-pic .ico { width: 30px; height: 30px; }
+.mobile .g-pic .big svg { width: 62px; }
+.mobile .g-pic .who svg { width: 50px; height: 50px; }
+.mobile .g-pic .cell { width: 44px; height: 44px; border-width: 2px; font-size: 18px; }
+.mobile .g-pic .cell.cal small { font-size: 11px; }
+.mobile .g-pic .sign { font-size: 26px; }
+.mobile .g-pic u { font-size: 20px; }
+.mobile .lesson { gap: 10px; margin-bottom: 12px; padding: 6px 10px; }
+.mobile .lesson p { font-size: 15px; }
+.mobile .lesson .g-pic { gap: 4px; }
+.mobile .lesson .g-pic .cell { width: 30px; height: 30px; font-size: 14px; }
+.mobile .lesson .g-pic .cell.cal small { font-size: 9px; }
+.mobile .lesson .g-pic .ico { width: 22px; height: 22px; }
+.mobile .lesson .g-pic .big svg { width: 38px; }
+.mobile .lesson .g-pic .who svg { width: 32px; height: 32px; }
+.mobile .lesson .g-pic .sign, .mobile .lesson .g-pic u { font-size: 16px; }
+.mobile .box.menu { width: 100%; }
+.mobile .wiki-tabs { flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.mobile .wiki-tabs .btn { flex: 1 0 22%; min-height: 44px; padding: 4px; font-size: 15px; }
+.mobile .wiki-page { min-height: 300px; }
+.mobile .wiki-page h3 { font-size: 21px; }
+.mobile .wiki-page > p { font-size: 16px; }
+.mobile .wiki-page .g-pic { min-height: 76px; }
+.mobile .wiki .foot { flex-wrap: wrap; }
+.mobile .wiki .turn { flex: 1 1 100%; margin: 0; }
+.mobile .g-demo svg { width: 260px; }
+.mobile .g-demo p { font-size: 15px; text-align: center; }
+.mobile .g-demo .btn { min-height: 44px; padding: 6px 18px; font-size: 15px; }
+
+.mobile .pick .decor { width: 34px; height: 34px; margin: -4px 6px 2px 0; }
+.mobile .pick-row > b small { display: inline; margin-left: 8px; font-size: 14px; }
+.mobile .pick-row.quests > div { grid-template-columns: 1fr; }
+.mobile .quest { display: block; margin: 0; font-size: 14px; }
+.mobile .toys .decor { width: 48px; height: 48px; }

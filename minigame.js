@@ -8,6 +8,7 @@
 globalThis.GS_MINI = (function () {
   'use strict';
   const TEXT = globalThis.GS_MINI_TEXT;
+  const DEMOS = globalThis.GS_DEMOS;
   const SOUND = globalThis.GS_SOUND;
   const VIEW = globalThis.GS_VIEW;
   const W = 360;
@@ -19,6 +20,7 @@ globalThis.GS_MINI = (function () {
     set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* 存不了就算了 */ } }
   };
   const settings = Object.assign({ off: false, slow: false }, store.get('grad-sim-mini', {}));
+  const known = store.get('grad-sim-mini-known', {}); // 玩過或試玩過的款式，第一次遇到才主動建議試玩
   const best = store.get('grad-sim-mini-best', {}); // 每一款的最佳評價，練習室也算
   let run = null; // 正在玩的這一次
 
@@ -41,6 +43,37 @@ globalThis.GS_MINI = (function () {
   }
   const iconOf = (id) => `<svg class="mini-icon" viewBox="0 0 120 90" aria-hidden="true">${games[id].icon}</svg>`;
 
+  const say = (text, data) => text.replace(/\{(\w+)\}/g, (_, k) => data[k]);
+
+  /* 試玩：做對一次就結束。大部分款式做對時會叫 a.hit()，其他的在這裡寫哪個音效代表做對、要幾次。
+   * NEAR 是看準不準的款式：這一次加的誤差不超過多少才算對 */
+  const WIN = { C3: ['nod'], C4: ['block'], C9: ['pull', 2], S2: ['squash'], S4: ['drop', 2], S5: ['fan', 3], S8: ['led'], S9: ['push', 10], S10: ['step', 5], B1: ['drop'], B3: ['fly'], B5: ['spin'], B7: ['step', 6], B8: ['snip'], B9: ['gulp'], C8: ['stick'], H1: ['pull'], H2: ['type'], H4: ['lift'], H5: ['type'], H9: ['word'], H10: ['nail'], M3: ['merge'], M4: ['till'], M5: ['mark'], M6: ['land'], M7: ['snap'], M9: ['put'] };
+  const NEAR = { B1: 0.13, C8: 32, H10: 7, M6: 55, M7: 55 };
+  // 做對的那一刻可能同時被判錯，所以晚一點點再確認
+  function right(r) {
+    if (!r.trying || r.won) return;
+    const from = r.bad;
+    r.timers.push({ at: r.t + 0.08, f() {
+      const sum = r.a.s.sum || 0;
+      const off = sum - (r.sum || 0);
+      r.sum = sum;
+      if (r.bad !== from) return;
+      if (NEAR[r.id] && off > NEAR[r.id]) return wrong(r);
+      r.wins += 1;
+      if (r.wins < ((WIN[r.id] || [])[1] || 1)) return;
+      r.won = true;
+      r.timers.push({ at: r.t + 0.45, f: learned });
+    } });
+  }
+  function wrong(r) {
+    r.bad += 1;
+    const tip = r.root.querySelector('.mini-tip');
+    tip.textContent = say(TEXT.tip, { how: DEMOS.how(r.id) });
+    tip.hidden = false;
+    clearTimeout(r.tipOff);
+    r.tipOff = setTimeout(() => { tip.hidden = true; }, 2600);
+  }
+
   /* ---------------- 給每一款用的工具 ---------------- */
   function tools(r) {
     const arena = r.root.querySelector('.arena');
@@ -57,6 +90,7 @@ globalThis.GS_MINI = (function () {
       pick: (list) => list[Math.floor(r.rng() * list.length)],
       shuffle: (list) => shuffle(list, r.rng),
       time: () => r.t, left: () => r.limit - r.t, limit: r.limit,
+      spare: (k) => r.limit - r.t >= r.limit * (k + (r.level ? 0.1 : 0.03)), // 拿完美要剩下的時間，碩二以後要更快
 
       // 放一個元素進場地
       el(html, parent) {
@@ -109,13 +143,23 @@ globalThis.GS_MINI = (function () {
       after(sec, f) { const x = { at: r.t + sec, f }; r.timers.push(x); return x; },
       cancel(x) { r.timers = r.timers.filter((y) => y !== x); },
       note: (text) => { r.root.querySelector('.mini-note').textContent = text; },
-      snd: (id, n) => SOUND.play(r.id + id, n),
-      hit() { r.streak += 1; SOUND.play('mini-hit', Math.min(r.streak - 1, 10)); },
-      miss() { r.streak = 0; SOUND.play('mini-miss'); },
+      snd(id, n) { SOUND.play(r.id + id, n); if (r.trying && (WIN[r.id] || [])[0] === id && (r.id !== 'S8' || n)) right(r); },
+      hit() { r.streak += 1; SOUND.play('mini-hit', Math.min(r.streak - 1, 10)); if (r.trying && !WIN[r.id]) right(r); },
+      miss() { r.streak = 0; SOUND.play('mini-miss'); if (r.trying) wrong(r); },
       onTime: (f) => { r.late = f; }, // 時間到時給評價，沒寫就是沒過
-      // 數值越小越好，依三個門檻給評價
-      grade: (v, [p, g, k]) => (v <= p ? 'perfect' : v <= g ? 'good' : v <= k ? 'ok' : 'fail'),
-      end: (g) => { if (r === run && r.state === 'play') finish(g); }
+      // 數值越小越好，依三個門檻給評價。碩二以後的完美和不錯更嚴格
+      grade: (v, [p, g, k]) => (v <= p * (r.level ? 0.7 : 0.85) + 1e-9 ? 'perfect' : v <= g * (r.level ? 0.85 : 1) + 1e-9 ? 'good' : v <= k ? 'ok' : 'fail'),
+      end(g) {
+        if (r !== run || r.state !== 'play') return;
+        if (!r.trying) return finish(g);
+        if (r.won || RANK.indexOf(g) >= RANK.indexOf('good')) return learned();
+        wrong(r); // 試玩沒做對就換一題再來
+        r.seed = (r.seed * 31 + 7) >>> 0;
+        clearTimeout(r.beat);
+        cancelAnimationFrame(r.raf);
+        r.state = 'count';
+        r.beat = setTimeout(() => { if (r === run && r.state === 'count') begin(); }, 900);
+      }
     };
     return a;
   }
@@ -137,12 +181,16 @@ globalThis.GS_MINI = (function () {
     root.innerHTML = `<div class="mini">
       <div class="mini-top"><h2>${text.name}</h2><span class="mini-clock"></span></div>
       <div class="mini-bar"><i></i></div>
-      <p class="mini-note" aria-live="polite"></p>
+      <p class="mini-note" aria-live="polite"></p><p class="mini-tip" role="status" hidden></p>
       <div class="mini-stage"><div class="arena" data-quiet></div><div class="mini-cover"></div></div>
       <div class="foot"></div></div>`;
-    run = { id, def, text, root, o, level: o.level || 0, seed: o.seed >>> 0, state: 'intro', raf: 0, rate: settings.slow && !def.real ? 1 / 1.5 : 1 };
+    const level = o.level || 0;
+    // 碩二以後整體快一點；放寬時間一律照放寬的速度
+    run = { id, def, text, root, o, level, seed: o.seed >>> 0, state: 'intro', raf: 0, tries: o.tries || 0, top: o.top || null };
+    run.pace = def.real ? 1 : settings.slow ? 1 / 1.5 : level ? 1.1 : 1;
+    run.rate = run.pace;
     fit();
-    intro();
+    if (run.tries) countdown(); else intro();
     return run;
   }
 
@@ -159,20 +207,68 @@ globalThis.GS_MINI = (function () {
 
   function intro() {
     const r = run;
+    const first = !known[r.id] && r.id !== 'C6';
     r.state = 'intro';
+    r.trying = false;
+    r.rate = r.pace;
+    r.root.querySelector('.mini-tip').hidden = true;
+    r.root.querySelector('.mini-note').textContent = r.o.from || '';
     const slow = r.rate < 1 ? `，${TEXT.slowOn}` : '';
-    cover(`${iconOf(r.id)}<p class="mini-how">${r.text.how}</p><p class="mini-keys">${r.text.keys}</p><p class="mini-time">${Math.round(r.def.time / r.rate)} 秒${slow}</p>`);
-    foot([['skip', '跳過', false, () => finish('skip')], ['start', '開始', true, countdown]]);
+    cover(`${r.o.lesson ? r.o.lesson('mini') : ''}<div class="mini-demo"></div><p class="mini-how">${DEMOS.how(r.id)}</p><p class="mini-keys">${r.text.keys}</p><p class="mini-time">${Math.round(r.def.time / r.rate)} 秒${slow}</p>`);
+    DEMOS.play(r.root.querySelector('.mini-demo'), r.id);
+    foot([['skip', '跳過', false, () => finish('skip')]]
+      .concat(r.id === 'C6' ? [] : [['try', first ? TEXT.first : TEXT.try, first, tryout]])
+      .concat([['start', first ? TEXT.direct : TEXT.start, !first, countdown]]));
     clock(r.def.time);
+  }
+  const know = (id) => { known[id] = 1; store.set('grad-sim-mini-known', known); };
+
+  // 試玩：簡單版、不計時、不計分，做對一次就結束
+  function tryout() {
+    const r = run;
+    know(r.id);
+    r.trying = true;
+    r.rate = r.def.real ? 1 : Math.min(r.pace, 0.8);
+    begin();
+  }
+  function learned() {
+    const r = run;
+    if (!r || r.state !== 'play') return;
+    r.state = 'learned';
+    cancelAnimationFrame(r.raf);
+    clearTimeout(r.tipOff);
+    r.root.querySelector('.mini-tip').hidden = true;
+    r.root.querySelector('.mini-note').textContent = '';
+    SOUND.play('mini-good');
+    cover(`<p class="mini-grade good">${TEXT.got}</p><p class="mini-how">${TEXT.gotNote}</p>`);
+    foot([['try', TEXT.tryAgain, false, tryout], ['start', TEXT.real, true, countdown]]);
+  }
+
+  // 出題並開始。試玩一律用簡單版的題目
+  function begin() {
+    const r = run;
+    const level = r.trying ? 0 : r.level;
+    r.rng = rngOf(r.seed);
+    r.data = r.def.make ? r.def.make(r.rng, level) : null;
+    Object.assign(r, { t: 0, limit: r.def.time, ticks: [], timers: [], keys: {}, held: new Set(), streak: 0, late: null, beeped: 9, wins: 0, bad: 0, sum: 0, won: false });
+    r.root.querySelector('.arena').innerHTML = '';
+    r.root.querySelector('.mini-note').textContent = '';
+    cover('');
+    r.a = tools(r);
+    r.a.level = level;
+    r.state = 'play';
+    r.def.start(r.a);
+    playing();
   }
 
   function countdown() {
     const r = run;
+    know(r.id);
     r.state = 'count';
-    r.rng = rngOf(r.seed);
-    r.data = r.def.make ? r.def.make(r.rng, r.level) : null;
-    Object.assign(r, { t: 0, limit: r.def.time, ticks: [], timers: [], keys: {}, held: new Set(), streak: 0, late: null, beeped: 9 });
+    r.trying = false;
+    r.rate = r.pace;
     r.root.querySelector('.arena').innerHTML = '';
+    r.root.querySelector('.mini-tip').hidden = true;
     foot([]);
     let n = 3;
     const beat = () => {
@@ -184,17 +280,14 @@ globalThis.GS_MINI = (function () {
         r.beat = setTimeout(beat, 420);
         return;
       }
-      cover('');
       SOUND.play('mini-go');
-      r.a = tools(r);
-      r.state = 'play';
-      r.def.start(r.a);
-      playing();
+      begin();
     };
     beat();
   }
   function playing() {
-    foot([['pause', '暫停', false, pause]]);
+    foot(run.trying ? [['back', TEXT.back, false, intro], ['start', TEXT.direct, false, countdown]] : [['pause', '暫停', false, pause]]);
+    if (run.trying) clock(run.def.time);
     run.last = performance.now();
     cancelAnimationFrame(run.raf);
     run.raf = requestAnimationFrame(frame);
@@ -214,6 +307,7 @@ globalThis.GS_MINI = (function () {
     }
     for (const f of r.ticks) { f(step); if (r !== run || r.state !== 'play') return; }
     const left = r.limit - r.t;
+    if (r.trying) { r.raf = requestAnimationFrame(frame); return; }
     clock(left);
     if (!r.def.quiet && left <= 3 && left > 0 && Math.ceil(left) < r.beeped) { r.beeped = Math.ceil(left); SOUND.play('mini-last'); }
     if (left <= 0) return finish(r.late ? r.late() : 'fail');
@@ -221,7 +315,7 @@ globalThis.GS_MINI = (function () {
   }
   function clock(left) {
     const hide = run.def.hideClock && run.state === 'play';
-    run.root.querySelector('.mini-clock').textContent = hide ? '' : `${Math.max(0, Math.ceil(left / run.rate))} 秒`;
+    run.root.querySelector('.mini-clock').textContent = hide ? '' : run.trying ? TEXT.trying : `${Math.max(0, Math.ceil(left / run.rate))} 秒`;
     run.root.querySelector('.mini-bar i').style.width = hide ? '0' : `${Math.max(0, (left / run.def.time) * 100)}%`;
   }
 
@@ -233,7 +327,7 @@ globalThis.GS_MINI = (function () {
     for (const k of Object.values(r.keys)) k.down = false;
     cancelAnimationFrame(r.raf);
     cover(`<p class="mini-count">暫停</p><p class="mini-how">${r.text.how}</p>`);
-    foot([['skip', '跳過', false, () => finish('skip')], ['go', '繼續', true, () => {
+    foot([r.trying ? ['back', TEXT.back, false, intro] : ['skip', '跳過', false, () => finish('skip')], ['go', '繼續', true, () => {
       if (r !== run) return;
       cover('');
       r.state = 'play';
@@ -242,20 +336,32 @@ globalThis.GS_MINI = (function () {
     }]]);
   }
 
+  const better = (a, b) => (RANK.indexOf(b) > RANK.indexOf(a || 'skip') ? b : a);
   function finish(grade) {
     const r = run;
     if (!r || r.state === 'done') return; // 一次只給一個評價，不會重複領獎
     r.state = 'done';
     clearTimeout(r.beat);
     cancelAnimationFrame(r.raf);
-    r.grade = grade;
+    r.top = r.tries ? better(r.top, grade) : grade; // 再挑戰時取最好的評價，中途跳過也保留之前的
+    r.grade = r.top;
     if (RANK.indexOf(grade) > RANK.indexOf(best[r.id] || 'skip')) { best[r.id] = grade; store.set('grad-sim-mini-best', best); }
-    const reward = r.o.onGrade ? r.o.onGrade(grade) : '';
-    if (grade === 'skip') return close();
+    const x = r.o.retry;
+    const short = x && !['skip', 'perfect', 'done'].includes(r.top) && grade !== 'skip' && r.tries < x.max;
+    const again = short && x.can(r.tries);
+    // 還能再挑戰時，先給看獎勵，按「收下」才真的算
+    const settle = () => (r.o.onGrade ? r.o.onGrade(r.top, r.tries) : '');
+    if (grade === 'skip') { settle(); return close(); }
+    const reward = again ? x.preview(r.top) : settle();
     SOUND.play('mini-' + grade);
     r.root.querySelector('.mini-note').textContent = '';
-    cover(`<p class="mini-grade ${grade}">${TEXT.grades[grade]}</p><p class="mini-how">${TEXT.lines[grade][r.seed % TEXT.lines[grade].length]}</p>${reward ? `<div class="fx mini-reward">${reward}</div>` : ''}`);
-    foot((r.o.again ? [['again', '再玩一次', false, () => play(r.root, r.id, Object.assign({}, r.o, { seed: (r.seed * 31 + 7) >>> 0 }))]] : []).concat([['ok', r.o.done || '繼續', true, close]]));
+    cover(`${again && r.o.lesson ? r.o.lesson('retry') : ''}<p class="mini-grade ${grade}">${TEXT.grades[grade]}</p><p class="mini-how">${TEXT.lines[grade][r.seed % TEXT.lines[grade].length]}</p>${r.top !== grade ? `<p class="mini-time">${say(TEXT.top, { grade: TEXT.grades[r.top] })}</p>` : ''}${reward ? `<div class="fx mini-reward">${reward}</div>` : ''}${short && !again ? `<p class="mini-time">${say(TEXT.tired, { min: x.min })}</p>` : ''}`);
+    const next = (more) => play(r.root, r.id, Object.assign({}, r.o, { seed: (r.seed * 31 + 7) >>> 0 }, more));
+    const list = [];
+    if (r.o.again) list.push(['again', '再玩一次', false, () => next()]);
+    if (again) list.push(['retry', say(TEXT.retry, { cost: x.cost, left: x.max - r.tries }), false, () => next({ tries: r.tries + 1, top: r.top })]);
+    let paid = !again;
+    foot(list.concat([['ok', again ? TEXT.take : r.o.done || '繼續', true, () => { if (run !== r) return; if (!paid) { paid = true; settle(); } close(); }]]));
   }
   function close() {
     const r = run;

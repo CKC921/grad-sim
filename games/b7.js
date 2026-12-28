@@ -71,7 +71,7 @@ GS_MINI.add('B7', {
       a.snd('step');
       draw(deg);
       a.note(`離出口還有 ${far[s.at]} 步`);
-      if (s.at === goal) { a.snd('squeak'); a.end(a.left() >= a.limit * 0.3 ? 'perfect' : 'good'); }
+      if (s.at === goal) { a.snd('squeak'); a.end(a.spare(0.3) ? 'perfect' : 'good'); }
       return true;
     };
     for (const [k, b] of [['ArrowUp', 'up'], ['ArrowRight', 'right'], ['ArrowDown', 'down'], ['ArrowLeft', 'left']]) a.key(k, () => step(b), { repeat: true });

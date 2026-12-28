@@ -1,9 +1,12 @@
 /* S2 抓 bug：點掉爬行的蟲，別點到標著「功能」的 */
+(function () {
+const CODE = ['for (let i = 0; i &lt;= n; i++) {', '  if (tired) coffee += 1;', '  // 這行不要動，動了會壞', '  sum = sum + data[i];', '}', 'while (!done) {', '  done = maybe(); // 應該會停', '}', 'let ans = 42; // 為什麼', 'if (ans === ans) return ok;', 'try { run(); }', 'catch (e) { /* 裝沒事 */ }', '// TODO：畢業前要改掉', 'save("final_v7_真的最後");'].join('\n');
 GS_MINI.add('S2', {
   time: 16,
   icon: '<ellipse cx="60" cy="48" rx="20" ry="26" fill="var(--favor)"/><path d="M42 34L26 24M40 48H22m20 14L28 74m50-40l16-10M80 48h18M78 62l14 12M60 22v52" stroke="var(--silk)" stroke-width="4"/>',
   sounds: { squash: (S, o, up) => { S.hiss(o, 1200, 0, 0.08, 0.6, 300, 1); S.tone(o, 180 * up, 0, 0.09, 0.25, 'triangle', 90); } },
   start(a) {
+    a.el(`<pre class="code" aria-hidden="true">${CODE}</pre>`);
     const total = 14;
     const good = a.shuffle([...Array(total).keys()]).slice(0, 4); // 哪幾隻其實是功能
     const s = Object.assign(a.s, { list: [], sent: 0, got: 0, wrong: 0, bugs: total - 4, next: 0.2 });
@@ -44,3 +47,4 @@ GS_MINI.add('S2', {
     say();
   }
 });
+})();

@@ -44,7 +44,7 @@ GS_MINI.add('M3', {
       s.at = j;
       a.snd('merge', Math.log2(s.grid[j]) * 2);
       draw();
-      if (s.grid[j] === goal) return a.end(s.undos <= 1 && a.left() >= a.limit * 0.15 ? 'perfect' : 'good');
+      if (s.grid[j] === goal) return a.end(s.undos <= 1 && a.spare(0.15) ? 'perfect' : 'good');
       const stuck = !s.grid.some((v, k) => v && s.grid.some((u, m) => u === v && m !== k && near(k, m)));
       a.note(stuck ? '沒有能合併的了，按復原退回去' : `目前最大 ${Math.max(...s.grid)}`);
     }

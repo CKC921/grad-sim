@@ -65,7 +65,7 @@ GS_MINI.add('M9', {
       draw();
       const n = s.put.filter(Boolean).length;
       a.note(`排好 ${n}／${lens.length} 場`);
-      if (n === lens.length) a.end(a.left() >= a.limit * 0.15 ? 'perfect' : 'good');
+      if (n === lens.length) a.end(a.spare(0.15) ? 'perfect' : 'good');
     }
     lens.forEach((n, i) => a.key(String(i + 1), () => { s.pick = i; draw(); show(i, [s.day, s.hour]); }));
     const move = (dx, dy) => () => { s.day = Math.max(0, Math.min(days - 1, s.day + dx)); s.hour = Math.max(0, Math.min(hours - 1, s.hour + dy)); if (s.pick >= 0) show(s.pick, [s.day, s.hour]); };

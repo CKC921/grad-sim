@@ -5,11 +5,12 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
-  version: 'v2-rc7-fix', // 顯示在開頭畫面，回報問題時用
+  version: 'v2-rc12', // 顯示在開頭畫面，回報問題時用
 
   time: {
     slots: 4,
-    gradMonth: 24, // 這個月起可以口試，當月畢業算準時
+    oralMonth: 21, // 這個月起可以口試
+    ontimeMonth: 24, // 這個月（含）以前畢業算準時
     maxMonth: 36,
     maxExtension: 4, // 休養最多讓修業年限延長幾個月
     maxBusy: 2 // 事件最多同時占用下個月幾格
@@ -36,12 +37,12 @@ globalThis.GS_CONFIG = {
     family: { monthly: { sanity: -1, stress: -2 }, costs: { food: 3000, commute: 1500, misc: 500 } }
   },
 
-  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/rc4-openings.csv 填入。改平衡後要重填 ----
+  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/v2-rc12-players.csv 的一般玩家填入。改平衡後要重填 ----
    * 先看畢業率，都畢得了業時再用準時率分簡單和普通。一般家庭的準時率目標是 20–35%，所以簡單要 40% 以上 */
   difficulty: {
     rates: {
-      rent: { rich: [100, 76], middle: [99, 23], self: [47, 2], support: [8, 0] },
-      family: { rich: [100, 88], middle: [93, 24], self: [92, 16], support: [70, 3] }
+      rent: { rich: [100, 89], middle: [96, 33], self: [49, 4], support: [13, 1] },
+      family: { rich: [100, 91], middle: [96, 34], self: [94, 28], support: [74.8, 9] } // 養家住家很靠近 75 的門檻，不要四捨五入
     },
     levels: [{ id: 'easy', grad: 90, ontime: 40 }, { id: 'normal', grad: 75, ontime: 0 }, { id: 'hard', grad: 30, ontime: 0 }, { id: 'hell', grad: 0, ontime: 0 }]
   },
@@ -59,7 +60,7 @@ globalThis.GS_CONFIG = {
   actions: {
     course: { sanity: -4 },
     read: { sanity: -3, progress: 0.5, lit: 6, papers: 3 },
-    research: { sanity: -7, progress: 4.2, exp: 2.2, papers: -1 },
+    research: { sanity: -7, progress: 5.4, exp: 2.2, papers: -1 },
     meeting: { sanity: -4, favor: 5, insight: 2 },
     work: { sanity: -7, money: 10000 },
     sleep: { sanity: 14.8, stress: -1 },
@@ -70,7 +71,7 @@ globalThis.GS_CONFIG = {
   repeat: { sleep: [1, 0.6, 0.3, 0.1], leisure: [1, 0.6, 0.3, 0.1], treat: [1, 0.6, 0.3, 0.1] },
   papersMax: 9,
   noPapersRate: 0.55, // 沒有文獻存量時的研究倍率
-  expDivisor: 250, // 研究倍率 = 1 + 實驗與分析力 / 這個數
+  expDivisor: 800, // 研究倍率 = 1 + 實驗與分析力 / 這個數
   skillSoftCap: { above: 55, rate: 0.3 }, // 能力超過 55 後成長剩 3 成，偏科划不來
 
   researchLuck: [
@@ -137,12 +138,13 @@ globalThis.GS_CONFIG = {
     raise: [{ min: 3.7, rate: 0.1 }, { min: 3.3, rate: 0.05 }, { min: 2.3, rate: 0 }, { min: 0, rate: -0.05 }]
   },
 
-  /* ---- 里程碑 ---- */
+  /* ---- 三道關卡：定題目 → 中段報告 → 口試 ----
+   * 進度滿 cap 就停住，過關才能繼續。month 是最早第幾個月，apart 是至少離上一關幾個月。
+   * 條件都達成後，下個月就會跳出來 */
   milestones: {
-    topic: { month: 11, cap: 25, need: { progress: 10, lit: 20 }, reward: { progress: 5, favor: 5 } },
-    midterm: { month: 17, cap: 65, need: { progress: 45 }, reward: { progress: 5, favor: 5 } }
+    topic: { month: 6, cap: 25, apart: 0, reward: { progress: 5, favor: 5 } },
+    midterm: { month: 13, cap: 65, apart: 6, reward: { progress: 5, favor: 5 } }
   },
-  milestoneMiss: { favor: -2, stress: 3 }, // 第一次之後，每月重審沒過
   oral: { progress: 100, favor: 60 },
 
   retention: { favor: 90, refuseFavor: -35 }, // 好感度太高會被慰留，整局一次
@@ -156,18 +158,10 @@ globalThis.GS_CONFIG = {
       own: { insight: 9, stress: 6 },
       hot: { favor: 4, insight: 5, sanity: -8 }
     },
-    topicMiss: {
-      push: { sanity: -10, lit: 4, progress: 1 },
-      talk: { favor: -4, stress: -4, insight: 2 }
-    },
     midterm: {
       accept: { favor: 4, stress: 6, insight: 3 },
       defend: { insight: 7, favor: -3, sanity: -5 },
       split: { insight: 4, slots: -1 }
-    },
-    midtermMiss: {
-      push: { sanity: -10, progress: 2 },
-      talk: { favor: -4, stress: -4, insight: 2 }
     },
     exam: {
       cram: { grade: 10, sanity: -10, stress: 3 },
@@ -219,7 +213,7 @@ globalThis.GS_CONFIG = {
   /* ---- 提醒 ---- */
   alerts: {
     sanity: 25,
-    pace: [[0, 0], [11, 10], [17, 45], [24, 100]], // 論文進度的參考線
+    pace: [[0, 0], [8, 25], [16, 65], [24, 100]], // 論文進度的參考線
     paceGap: 15, paceFrom: 9,
     favorFrom: 18, // 從這個月起，預估好感度到口試時夠不夠
     maxWait: 3, // 提醒被其他抉擇擠掉，最多等幾個月
@@ -239,10 +233,29 @@ globalThis.GS_CONFIG = {
     when: { stem: { first: 0, last: 0 }, bio: { first: 0, last: 0 }, biz: { first: 5, last: 10 }, hum: { first: 6, last: 10 } },
     angelChance: 0.5,
     aloneProgress: 0.3, // 還沒有教授時，論文進度只有幾成
-    delay: { topic: 4, midterm: 10 }, // 里程碑至少排在找到教授的幾個月後
-    // monthly 每月固定變化，miss 沒準備 meeting 的代價倍率，grow 三項能力的成長倍率
-    angel: { monthly: { sanity: 0.3, stress: -0.3 }, miss: 0.7, grow: 0.8, autoGrow: 1.15, autoCells: 2 }, // 讀論文＋做研究滿 autoCells 格算自主
-    demon: { monthly: { sanity: -0.2, stress: 0.2 }, miss: 1.3, grow: 1.15, tough: 2, toughMeeting: 1 } // 每月累積抗壓性，有準備 meeting 再多一點
+    // monthly 每月固定變化，miss 沒準備 meeting 的代價倍率，grow 三項能力的成長倍率。
+    // skill 是專屬能力：天使是「自主」，魔鬼是「抗壓性」。levels 是三級各要幾點，perks 是每一級的好處
+    angel: {
+      monthly: { sanity: 0.3, stress: -0.3 }, miss: 0.7, grow: 0.8,
+      skill: { cells: 2, max: 6, levels: [2, 4, 6], perks: [{ grow: 1 }, { research: 1.08 }, { miss: 0 }] } // 當月讀論文＋做研究滿 cells 格 +1，沒有就 −1
+    },
+    demon: {
+      monthly: { sanity: -0.2, stress: 0.2 }, miss: 1.3, grow: 1.15,
+      skill: { month: 2, meeting: 1, event: 3, max: 100, levels: [15, 30, 50], perks: [{ stress: -1 }, { miss: 1 }, { job: 4 }] } // 每月 +2，有準備 meeting +1，完成困難的教授事件 +3
+    }
+  },
+
+  /* ---- 身邊的人：前輩、同學、家人 ----
+   * 每個月可以免費找一個人互動，不佔格子。愛心 0–max 顆，互動一次 +gain，連續 idle 個月沒互動 −lose。
+   * helpAt 顆以上，每學期會幫忙一次；storyAt 顆有一段專屬的小故事 */
+  people: {
+    who: ['senior', 'mate', 'family'],
+    start: 1, max: 5, gain: 0.5, idle: 4, lose: 0.5, social: 1, helpAt: 3, storyAt: 5,
+    meet: { senior: { skill: 1 }, mate: { stress: -1, money: -300 }, family: { sanity: 1 } },
+    exam: 3, // 同學的共筆：考試加幾分
+    supply: { sanity: 3 }, supplyBelow: 60, // 家人的補給：這學期精神第一次低於這個數就寄來
+    // 前輩會先幫忙擋掉的研究類壞事件
+    blocks: ['errors', 'failed', 'software', 'disk', 'reject', 'wrongdata', 'update', 'filename', 'setback', 'booking', 'german', 'shortage', 'static', 'mold', 'pipette', 'freezer', 'zero', 'labels', 'merged', 'pvalue', 'transcript', 'cursive']
   },
 
   /* ---- 暑訓學弟妹：碩一升碩二的 7、8 月，每月佔 1 格，不能拒絕 ----
@@ -266,8 +279,6 @@ globalThis.GS_CONFIG = {
     main: 0.6,
     // 人際關係的加減分。lost 是少幾家面試
     social: [{ min: 65, score: 2, lost: 0 }, { min: 45, score: 0, lost: 0 }, { min: 35, score: -2, lost: 0 }, { min: 0, score: -4, lost: 1 }],
-    tough: 0.05, // 抗壓性每 1 點加幾分
-    trained: 80, // 抗壓性到這裡，稱號可以是「訓練有素」
     gpaNeed: { 0: 3.3 }, // 第幾個職缺（從 0 起算）另外要求歷年 GPA
     parody: 0.7, // 好缺和普通用惡搞公司名的機率
     luck: 6, // 面試運氣，正負這麼多分
@@ -285,13 +296,141 @@ globalThis.GS_CONFIG = {
   followUpAfter: 2, // 後續劇情至少隔幾個月
   shortChance: 0.6,
   // 最近 3 場看過的事件和電話，權重乘上這個數（依序是上一場、上上場、再上一場）。只有一般玩家的瀏覽器會記
-  recentRate: [0.02, 0.1, 0.35],
+  /* ---- 學期任務 ----
+   * 開學時三選一，也可以不選。到下次開學前完成就有小獎勵，沒完成沒有任何代價。
+   * kind：cells 排滿幾格、hands 親自上場拿到不錯以上幾次、minis 小遊戲不錯以上幾次、combos 觸發幾種這學期的組合技、meets 找人幾次、
+   *       calm 幾個月月底壓力在 below 以下、fresh 幾個月月底精神在 above 以上 */
+  quests: {
+    pick: 3,
+    list: {
+      read: { kind: 'cells', action: 'read', n: 3, reward: { lit: 1 } },
+      research: { kind: 'cells', action: 'research', n: 5, needProf: true, reward: { exp: 1 } },
+      meeting: { kind: 'cells', action: 'meeting', n: 4, needProf: true, reward: { favor: 1 } },
+      work: { kind: 'cells', action: 'work', n: 2, reward: { money: 500 } },
+      sleep: { kind: 'cells', action: 'sleep', n: 5, reward: { sanity: 2 } },
+      leisure: { kind: 'cells', action: 'leisure', n: 3, reward: { stress: -2 } },
+      hands: { kind: 'hands', grade: 'good', n: 2, reward: { insight: 1 } },
+      perfect: { kind: 'hands', grade: 'perfect', n: 1, reward: { sanity: 2 } },
+      minis: { kind: 'minis', n: 2, reward: { social: 2 } },
+      combos: { kind: 'combos', n: 3, reward: { insight: 1 } },
+      meets: { kind: 'meets', n: 3, reward: { social: 2 } },
+      calm: { kind: 'calm', below: 50, n: 3, reward: { sanity: 2 } },
+      fresh: { kind: 'fresh', above: 50, n: 2, reward: { stress: -2 } }
+    }
+  },
+  guide: { sanity: 30, perMonth: 2 }, // 教學：精神低於多少時提示、同一個月最多幾個提示
+  memoir: { lines: 7, seconds: 2.6 }, // 回憶錄幾句（最後一句另外算）、每句幾秒
+  recentRate: [0.02, 0.05, 0.1, 0.2, 0.35],
+    storyChance: 0.75, // 有後續劇情在等的時候，先演後續的機率
+    // 原本的事件是哪一種情緒，沒列到的是 sour。連續兩個事件不會同一種
+    moods: {
+      weight: { fun: 0.75, sour: 1, warm: 1.5 }, // 讓實際玩到的比例接近各三分之一
+      fun: ['software', 'midnight', 'legacy', 'legacy2', 'aircon', 'disk', 'disk2', 'ta', 'ta2', 'simple', 'filename', 'setback', 'family', 'elevator', 'fakeref', 'umbrella', 'bento', 'copier', 'invoice', 'relatives', 'typhoon', 'director2',
+        'probe', 'german', 'test123', 'cookie', 'vendor', 'powerbill', 'dutytable', 'dutyfigs', 'mouse', 'zero', 'birds', 'cotton', 'socket', 'merged', 'align', 'raffle', 'pricetag', 'crash', 'pronounce', 'notes', 'grandson', 'profbook'],
+      warm: ['bonus', 'friend', 'abroad', 'tea', 'yourcall', 'nohurry', 'praise', 'backup', 'recruit', 'recruit2', 'dog', 'payback', 'treatback', 'itworks', 'cabbage', 'cursive', 'bookclub', 'dutycode']
+    },
+
+  /* ---- 本月狀況 ----
+   * 每個月一張，從第 from 個月開始。kind：good 有利、trade 有取捨、bad 不利，照 kinds 的機率抽，連續兩個月不會同一個 type。
+   * rate 是那種行動的好處乘幾倍，add 是那種行動每格另外加減，month 是整個月加減一次，miss 是沒準備 meeting 的代價乘幾倍。
+   * cal 是只在這幾個月份出現，fields 是只有那些領域，prof 是要先有教授 */
+  cards: {
+    from: 2, kinds: { good: 0.4, trade: 0.4, bad: 0.2 },
+    list: {
+      library: { type: 'campus', kind: 'good', rate: { read: 1.4 } },
+      profAway: { type: 'prof', kind: 'good', prof: true, miss: 0 },
+      profHappy: { type: 'prof', kind: 'good', prof: true, rate: { meeting: 1.5 } },
+      payRise: { type: 'work', kind: 'good', add: { work: { money: 2000 } } },
+      sunny: { type: 'weather', kind: 'good', rate: { leisure: 1.4 } },
+      pillow: { type: 'life', kind: 'good', rate: { sleep: 1.15 } },
+      quiet: { type: 'campus', kind: 'good', rate: { sleep: 1.1, read: 1.25 } },
+      holiday: { type: 'life', kind: 'good', cal: [10, 2, 4], rate: { leisure: 1.25 }, add: { work: { money: 1500 } } },
+      peer: { type: 'social', kind: 'good', rate: { read: 1.4 } },
+      idea: { type: 'life', kind: 'good', prof: true, rate: { research: 1.1 } },
+      mentor: { type: 'social', kind: 'good', prof: true, rate: { meeting: 1.4 } },
+      cold: { type: 'weather', kind: 'trade', cal: [12, 1, 2], rate: { sleep: 1.2 }, add: { work: { sanity: -2 } } },
+      sale: { type: 'life', kind: 'trade', cal: [10, 11, 5], rate: { treat: 1.4 }, add: { treat: { money: -1000 } } },
+      coffee: { type: 'life', kind: 'trade', rate: { research: 1.1, read: 1.25, sleep: 0.75 } },
+      deadline: { type: 'deadline', kind: 'trade', prof: true, rate: { research: 1.15 }, month: { stress: 5 } },
+      netDown: { type: 'equip', kind: 'trade', rate: { research: 0.7, sleep: 1.1 } },
+      profFree: { type: 'prof', kind: 'trade', prof: true, miss: 1.5, rate: { meeting: 1.4 } },
+      drill: { type: 'campus', kind: 'trade', rate: { read: 0.7, leisure: 1.25 } },
+      typhoon: { type: 'weather', kind: 'trade', cal: [7, 8, 9], rate: { sleep: 1.15 }, add: { work: { money: -3000 } } },
+      rain: { type: 'weather', kind: 'trade', rate: { leisure: 0.7, research: 1.05 } },
+      fair: { type: 'campus', kind: 'trade', cal: [11, 3], rate: { leisure: 1.4, read: 0.8 } },
+      review: { type: 'deadline', kind: 'trade', prof: true, rate: { meeting: 1.5, research: 0.85 } },
+      supper: { type: 'social', kind: 'trade', rate: { leisure: 1.4, sleep: 0.8 } },
+      busyShop: { type: 'work', kind: 'trade', add: { work: { money: 3000, sanity: -3 } } },
+      allergy: { type: 'weather', kind: 'bad', rate: { sleep: 0.75 } },
+      elevator: { type: 'campus', kind: 'bad', month: { sanity: -4 } },
+      cleaning: { type: 'campus', kind: 'bad', prof: true, rate: { research: 0.75 } },
+      aircon: { type: 'equip', kind: 'bad', cal: [6, 7, 8, 9], rate: { sleep: 0.7 } },
+      printer: { type: 'equip', kind: 'bad', prof: true, rate: { meeting: 0.7 } },
+      forms: { type: 'deadline', kind: 'bad', month: { stress: 4 } },
+      s_server: { type: 'equip', kind: 'good', fields: ['stem'], prof: true, rate: { research: 1.1 } },
+      s_parts: { type: 'work', kind: 'good', fields: ['stem'], prof: true, rate: { research: 1.05, read: 1.25 } },
+      s_queue: { type: 'equip', kind: 'trade', fields: ['stem'], prof: true, rate: { research: 1.15, sleep: 0.7 } },
+      s_update: { type: 'equip', kind: 'trade', fields: ['stem'], prof: true, rate: { research: 0.7, read: 1.4 } },
+      s_semicolon: { type: 'deadline', kind: 'bad', fields: ['stem'], prof: true, rate: { research: 0.7 } },
+      b_cells: { type: 'life', kind: 'good', fields: ['bio'], prof: true, rate: { research: 1.1 } },
+      b_freezer: { type: 'equip', kind: 'good', fields: ['bio'], prof: true, rate: { research: 1.05 }, month: { stress: -2 } },
+      b_mouse: { type: 'life', kind: 'trade', fields: ['bio'], prof: true, rate: { research: 1.15, sleep: 0.7 } },
+      b_customs: { type: 'work', kind: 'trade', fields: ['bio'], prof: true, rate: { research: 0.65, read: 1.4 } },
+      b_mold: { type: 'equip', kind: 'bad', fields: ['bio'], prof: true, rate: { research: 0.7 } },
+      m_survey: { type: 'work', kind: 'good', fields: ['biz'], prof: true, rate: { research: 1.1 } },
+      m_talk: { type: 'social', kind: 'good', fields: ['biz'], prof: true, rate: { meeting: 1.4, read: 1.25 } },
+      m_case: { type: 'deadline', kind: 'trade', fields: ['biz'], prof: true, rate: { research: 1.15 }, month: { sanity: -4 } },
+      m_report: { type: 'deadline', kind: 'trade', fields: ['biz'], prof: true, rate: { read: 1.4, leisure: 0.75 } },
+      m_silence: { type: 'work', kind: 'bad', fields: ['biz'], prof: true, rate: { research: 0.7 } },
+      h_archive: { type: 'campus', kind: 'good', fields: ['hum'], prof: true, rate: { read: 1.4, research: 1.05 } },
+      h_talker: { type: 'social', kind: 'good', fields: ['hum'], prof: true, rate: { research: 1.1 } },
+      h_script: { type: 'deadline', kind: 'trade', fields: ['hum'], prof: true, rate: { research: 1.15 }, month: { stress: 5 } },
+      h_show: { type: 'work', kind: 'trade', fields: ['hum'], prof: true, rate: { meeting: 1.4, sleep: 0.75 } },
+      h_cancel: { type: 'social', kind: 'bad', fields: ['hum'], prof: true, rate: { research: 0.7 } }
+    }
+  },
+
+  /* ---- 組合技 ----
+   * 從第 from 個月開始，一個月最多 max 種，照順序先算前面的。need 是各要幾格；all 是能自由安排的格子全部是這些（至少 3 格）；
+   * distinct 是四格都不同；same 是連續幾個月同樣的配置 */
+  combos: {
+    from: 3, max: 2,
+    list: {
+      robot: { same: 3, fx: {} },
+      crunch: { need: { research: 3 }, fx: { progress: 1, sanity: -6, stress: 3 } },
+      vanish: { all: ['sleep', 'leisure', 'treat'], fx: { sanity: 2, favor: -3 } },
+      hibernate: { need: { sleep: 3 }, fx: { sanity: 1, favor: -2 } },
+      juggle: { distinct: true, fx: { insight: 1, sanity: -1 } },
+      triple: { need: { research: 1, meeting: 1, work: 1 }, fx: { progress: 1, stress: 1 } },
+      retreat: { need: { read: 2, research: 2 }, fx: { lit: 2, favor: -2 } },
+      bookworm: { need: { read: 3 }, fx: { lit: 2, stress: 2 } },
+      wage: { need: { work: 2 }, fx: { money: 1000, sanity: -3 } },
+      regular: { need: { meeting: 2 }, fx: { favor: 1, stress: 2 } },
+      revive: { need: { sleep: 1, leisure: 1 }, fx: { insight: 1 } },
+      proof: { need: { read: 1, research: 1 }, fx: { progress: 0.5, sanity: -1 } },
+      ready: { need: { read: 1, meeting: 1 }, fx: { favor: 1, sanity: -1 } },
+      report: { need: { research: 1, meeting: 1 }, fx: { insight: 0.5 } },
+      party: { need: { leisure: 1, treat: 1 }, fx: { stress: -1, sanity: -1 } },
+      reward: { need: { work: 1, treat: 1 }, fx: { stress: -1, sanity: -1 } },
+      scholar: { need: { work: 1, read: 1 }, fx: { lit: 1, sanity: -1 } },
+      doze: { need: { read: 1, sleep: 1 }, fx: { lit: 0.5 } },
+      office: { need: { meeting: 1, leisure: 1 }, fx: { insight: 0.5 } },
+      nap: { need: { research: 1, sleep: 1 }, fx: { exp: 0.5 } }
+    }
+  },
+
+  /* ---- 親自上場 ----
+   * 評價只放大那一格的正面效果。cost 是多花的精神，free 的行動不扣。recent 是記住最近幾場玩過的小動作 */
+  acts: {
+    rate: { ok: 1, good: 1.15, perfect: 1.3 }, cost: 1, free: ['sleep', 'leisure'], recent: 3, streaks: [3, 5, 10], needProf: ['Z4'],
+    of: { read: 'R', research: 'D', meeting: 'G', work: 'W', sleep: 'Z', leisure: 'L', treat: 'F' }, each: 4
+  },
 
   /* ---- 小遊戲 ----
    * ready 是已經做好的款式，skill 是領域小遊戲會加的能力。
-   * slots 是出現的時段：在 from 到 to 之間出現一次，那段時間排不進去就往後補，late 是最多晚幾個月。
-   * 優先放在本來就不抽事件的月份（考試、里程碑），其他月份會取代當月的隨機事件。
-   * apart 是兩次至少差幾個月，gap 是這麼多個月沒有時優先補上，max 是整場上限 */
+   * 每場用種子排出時間表：第一次在 first 個月，之後每隔 gap 個月一次，前 24 個月共 count 次，延畢後改用 lateGap。
+   * 當月排不進去（休養、已經兩個視窗）就往後延。guests 是一場抽到幾次其他領域的遊戲。
+   * kinds 是抽到領域、共用、教授點頭的權重；fixed 是剛好碰到選課或期末考時，改玩搶選課、考前衝刺的機率 */
   mini: {
     ready: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'], // C6 刮刮樂只在爸爸的電話和練習室出現
     fields: { stem: 'S', bio: 'B', biz: 'M', hum: 'H' },
@@ -301,33 +440,28 @@ globalThis.GS_CONFIG = {
       M1: 'lit', M2: 'insight', M3: 'lit', M4: 'exp', M5: 'insight', M6: 'exp', M7: 'exp', M8: 'lit', M9: 'insight', M10: 'insight',
       H1: 'lit', H2: 'exp', H3: 'lit', H4: 'exp', H5: 'exp', H6: 'lit', H7: 'exp', H8: 'insight', H9: 'lit', H10: 'insight'
     },
-    max: 15, apart: 2, gap: 4, late: 3,
+    max: 16,
+    first: [2, 3, 4], gap: [1, 2, 2, 3, 3, 4], lateGap: [2, 3, 3, 4], count: [8, 10], guests: [1, 2],
+    kinds: { field: 6, common: 3, nod: 1.5 }, fixed: 0.5,
+    recent: 5, // 記住最近幾場玩過的，優先抽沒玩過的
+    retry: { cost: 3, max: 2, min: 15 }, // 再挑戰一次扣的精神、最多幾次、精神低於多少不能重來
     nearOral: 12, // 論文進度離口試不到這個數，就先不出其他小遊戲，把當月的名額留給口試的 C4
-    eventPace: 0.46, // 事件數低於「月份 × 這個數」時，小遊戲不取代當月事件，兩個都出現
+    eventPace: 0.6, // 事件數低於「月份 × 這個數」時，小遊戲不取代當月事件，兩個都出現
     nodFrom: 6, // C3 教授點頭從第幾個月開始，要那個月有放 meeting
     common: ['C5', 'C7', 'C8', 'C9', 'C10'],
-    slots: [
-      { kind: 'field', from: 7, to: 9 }, // 碩一下
-      { kind: 'field', from: 10, to: 12 }, // 碩一暑假
-      { kind: 'field', from: 13, to: 16 }, // 碩二上
-      { kind: 'field', from: 17, to: 17 }, // 寒假。碩一寒假緊接著期末考的 C2，所以放碩二寒假
-      { kind: 'field', from: 18, to: 21 }, // 碩二下
-      { kind: 'common', from: 20, to: 24 }, // 碩二
-      { kind: 'field', from: 25, to: 30 }, { kind: 'common', from: 26, to: 30 }, // 延畢後每 6 個月各一次
-      { kind: 'field', from: 31, to: 36 }, { kind: 'common', from: 32, to: 36 }
-    ],
     // 完美和不錯才有獎勵。field 的 skill 會換成那一款的能力；沒有教授時 progress 改成 lit
     rewards: {
-      field: { perfect: { progress: 1, skill: 2 }, good: { progress: 0.5, skill: 1 } }, // 原本進度是 2 和 1，全部完美時太簡單，調降 1 輪
+      field: { perfect: { progress: 0.5, skill: 1 }, good: { progress: 0.3, skill: 0.5 } }, // 進度原本是 2 和 1，全部完美時太簡單，調降過 2 次
+      guest: { perfect: { social: 3 }, good: { social: 1 } }, // 幫隔壁系朋友的忙
       C1: { perfect: { grade: 3 }, good: { grade: 1 } },
       C2: { perfect: { grade: 4 }, good: { grade: 2 } },
-      C3: { perfect: { favor: 4 }, good: { favor: 2 } },
+      C3: { perfect: { favor: 2 }, good: { favor: 1 } },
       C4: { perfect: { oral: 2 }, good: { oral: 1 } },
       C5: { perfect: { money: 2000 }, good: { money: 1000 } },
-      C7: { perfect: { sanity: 4 }, good: { sanity: 2 } },
+      C7: { perfect: { sanity: 2 }, good: { sanity: 1 } },
       C8: { perfect: { money: 1000 }, good: { money: 500 } },
-      C9: { perfect: { progress: 1.5 }, good: { progress: 0.5 } },
-      C10: { perfect: { stress: -4 }, good: { stress: -2 } }
+      C9: { perfect: { progress: 0.5 }, good: { progress: 0.3 } },
+      C10: { perfect: { stress: -2 }, good: { stress: -1 } }
     }
   },
 
@@ -346,6 +480,408 @@ globalThis.GS_CONFIG = {
    * 每個事件一場最多一次（once，預設就是，寫 false 才能重複）。
    * options 的順序和文字檔一致；有運氣成分的選項用 outcomes */
   events: {
+      /* 階段 E 新增，文字在 tales.js。mood 是情緒，needProf 是要先有教授 */
+      holiday1: { mood: 'sour', when: {from: 3}, options: [
+        { effects: { progress: 1.5, sanity: -9 } },
+        { effects: { sanity: 6, progress: -0.5, money: -400 } },
+        { effects: { social: 4, stress: -1, sanity: -3, money: -300 } }
+      ] },
+      nye: { mood: 'sour', when: {months: [1, 2], from: 4}, options: [
+        { effects: { sanity: 6, social: 3, progress: -1.5 } },
+        { effects: { progress: 1, social: -4, sanity: -2 } },
+        { effects: { progress: 1.5, sanity: -6, social: -2 } }
+      ] },
+      birthday: { mood: 'sour', when: {from: 4}, options: [
+        { effects: { progress: 1.5, sanity: -7, stress: -1 } },
+        { effects: { social: 4, sanity: 4, progress: -1 } },
+        { effects: { sanity: 7, social: -1, money: -700 } }
+      ] },
+      trip: { mood: 'sour', when: {from: 6}, options: [
+        { effects: { progress: 2, social: -5, sanity: -4, money: -800 } },
+        { effects: { social: 3, sanity: -3, progress: 0.5, money: -2500 } },
+        { effects: { sanity: 4, social: 2, progress: -1, money: -1200 } }
+      ] },
+      deadlines: { mood: 'fun', when: {from: 5}, options: [
+        { effects: { progress: 1.5, sanity: -6, stress: 1 } },
+        { effects: { progress: 1, exp: 1, sanity: -6, stress: 2 } },
+        { effects: { stress: -3, sanity: 1, social: -2 } }
+      ] },
+      scooped: { mood: 'sour', needProf: true, when: {from: 9}, options: [
+        { effects: { lit: 3, insight: 2, sanity: -9, stress: 2 } },
+        { effects: { favor: 3, insight: 2, stress: 3, sanity: -4 } },
+        { effects: { progress: 1.5, stress: 2, sanity: -4 } }
+      ] },
+      reviewer2: { mood: 'fun', needProf: true, when: {from: 12}, options: [
+        { effects: { lit: 2, insight: 2, progress: 1, sanity: -14 } },
+        { effects: { progress: 1, sanity: -5, stress: 1 } },
+        { effects: { sanity: 4, insight: 1, progress: -1 } }
+      ] },
+      ghost: { mood: 'sour', needProf: true, when: {from: 8}, options: [
+        { effects: { exp: 3, progress: 0.5, sanity: -11 } },
+        { effects: { favor: 3, insight: 1, progress: -1.5, stress: 1 } },
+        { effects: { insight: 2, social: 2, sanity: -6, money: -200 } }
+      ] },
+      oldfile: { mood: 'fun', needProf: true, when: {from: 4}, options: [
+        { effects: { progress: 1, sanity: -8 } },
+        { effects: { progress: 0.5, exp: 1, sanity: -5, stress: 1 } },
+        { effects: { sanity: 5, progress: -1.5 } }
+      ] },
+      tinyfix: { mood: 'fun', needProf: true, when: {from: 6}, options: [
+        { effects: { exp: 2, favor: 1, sanity: -9 } },
+        { effects: { progress: 1, stress: 2, sanity: -3 } },
+        { effects: { favor: 1, insight: 1, sanity: -4 } }
+      ] },
+      yearend: { mood: 'sour', when: {months: [1, 2], from: 4}, options: [
+        { effects: { social: 4, sanity: -3, stress: 1 } },
+        { effects: { sanity: 4, social: -4, money: -80 } },
+        { effects: { insight: 2, social: 2, sanity: -4 } }
+      ] },
+      firstout: { mood: 'sour', needProf: true, when: {from: 19}, options: [
+        { effects: { insight: 3, lit: 1, sanity: -7 } },
+        { effects: { social: 5, sanity: -3, money: -500 } },
+        { effects: { progress: 2, sanity: -6, stress: 2 } }
+      ] },
+      stocks: { mood: 'fun', when: {from: 3}, options: [
+        { effects: { social: 4, sanity: -3 } },
+        { effects: { lit: 2, sanity: -5 } },
+        { effects: { sanity: 4, social: -3 } }
+      ] },
+      roommate: { mood: 'fun', when: {from: 3}, options: [
+        { effects: { social: 3, sanity: -1, stress: -1 } },
+        { effects: { stress: -2, sanity: -2 } },
+        { effects: { social: 4, sanity: -5, stress: -1 } }
+      ] },
+      unsent: { mood: 'fun', needProf: true, when: {from: 3}, options: [
+        { effects: { sanity: 2, stress: 2, favor: -1 } },
+        { effects: { favor: 3, progress: 0.5, sanity: -7 } },
+        { effects: { progress: 1, sanity: -5, stress: 1 } }
+      ] },
+      voicemsg: { mood: 'fun', needProf: true, when: {from: 4}, options: [
+        { effects: { favor: 3, insight: 1, sanity: -7 } },
+        { effects: { insight: 1, progress: 0.5, sanity: -5 } },
+        { effects: { favor: 1, sanity: -3, stress: 1 } }
+      ] },
+      satmeet: { mood: 'sour', needProf: true, when: {from: 4}, options: [
+        { effects: { favor: 4, sanity: -8, stress: 1 } },
+        { effects: { favor: 1, sanity: -3 } },
+        { effects: { sanity: 5, favor: -2, stress: 1 } }
+      ] },
+      notbad: { mood: 'warm', needProf: true, when: {from: 8}, options: [
+        { effects: { progress: 1.5, stress: -1, sanity: -8 } },
+        { effects: { sanity: 7, stress: -2, progress: -1, money: -300 } },
+        { effects: { insight: 2, favor: 2, sanity: -6 } }
+      ] },
+      nottired: { mood: 'warm', when: {from: 3}, options: [
+        { effects: { social: 2, progress: 1, stress: 2, sanity: -3 } },
+        { effects: { social: 3, stress: -3, progress: -1 } },
+        { effects: { insight: 2, social: 1, sanity: -3 } }
+      ] },
+      dadproud: { mood: 'warm', when: {from: 6}, options: [
+        { effects: { social: 4, sanity: -3, stress: -1 } },
+        { effects: { sanity: 3, social: 1, progress: -0.5 } },
+        { effects: { social: 5, stress: -2, sanity: -2, progress: -1 } }
+      ] },
+      bowl: { mood: 'warm', when: {living: ['family'], from: 3}, options: [
+        { effects: { sanity: 6, social: 2, progress: -1 } },
+        { effects: { progress: 1, sanity: -3, social: -1 } },
+        { effects: { social: 4, sanity: 1, progress: -0.5 } }
+      ] },
+      fridge: { mood: 'fun', when: {from: 3}, options: [
+        { effects: { sanity: 4, stress: -2, money: -800 } },
+        { effects: { money: 300, sanity: -2, stress: 1 } },
+        { effects: { social: 3, sanity: 1, progress: -1 } }
+      ] },
+      threedays: { mood: 'sour', when: {from: 5}, options: [
+        { effects: { social: 5, sanity: 2, progress: -1.5 } },
+        { effects: { sanity: 3, stress: -2, money: -250, progress: -0.5 } },
+        { effects: { progress: 2, social: -3, sanity: -5 } }
+      ] },
+      socks: { mood: 'fun', when: {from: 2}, options: [
+        { effects: { stress: -2, sanity: -2 } },
+        { effects: { sanity: 3, stress: -1, money: -500 } },
+        { effects: { sanity: 2, social: -1 } }
+      ] },
+      password: { mood: 'fun', when: {from: 2}, options: [
+        { effects: { progress: 0.5, stress: 2, sanity: -1 } },
+        { effects: { sanity: -2, social: 1 } },
+        { effects: { sanity: 1, stress: -1, social: -1 } }
+      ] },
+      misprint: { mood: 'fun', when: {from: 3}, options: [
+        { effects: { sanity: -3, social: 2, stress: -1 } },
+        { effects: { sanity: 3, social: -2 } },
+        { effects: { lit: 1, money: 300, sanity: -4, social: 1 } }
+      ] },
+      muted: { mood: 'fun', needProf: true, when: {from: 4}, options: [
+        { effects: { favor: 1, sanity: -4 } },
+        { effects: { sanity: 2, favor: -2, stress: 1 } },
+        { effects: { social: 4, favor: -1, sanity: -2, stress: 1 } }
+      ] },
+      inspire: { mood: 'warm', needProf: true, when: {from: 14}, options: [
+        { effects: { social: 5, sanity: -2, money: -150 } },
+        { effects: { insight: 2, stress: -1, sanity: -6 } },
+        { effects: { stress: -3, insight: 1, sanity: -1, progress: -0.5 } }
+      ] },
+      clap: { mood: 'warm', needProf: true, when: {from: 9}, options: [
+        { effects: { social: 3, stress: -1, sanity: -3 } },
+        { effects: { progress: 2, sanity: -8 } },
+        { effects: { sanity: 6, stress: -1, progress: -1 } }
+      ] },
+      note: { mood: 'warm', when: {from: 10}, options: [
+        { effects: { sanity: 4, stress: -2, progress: -0.5 } },
+        { effects: { sanity: 7, money: -400, progress: -1 } },
+        { effects: { progress: 1, insight: 1, sanity: -6 } }
+      ] },
+      drift: { mood: 'sour', when: {from: 4}, options: [
+        { effects: { social: 6, sanity: -1, progress: -1.5, money: -500 } },
+        { effects: { progress: 1.5, social: -4, sanity: -1 } },
+        { effects: { social: 3, stress: -1, sanity: -4 } }
+      ] },
+      drift2: { mood: 'sour', when: {after: 'drift'}, options: [
+        { effects: { social: 6, sanity: -3, progress: -1.5 } },
+        { effects: { social: 4, money: -900, stress: -1, sanity: -1 } },
+        { effects: { progress: 1, social: -2, sanity: -3, stress: 1 } }
+      ] },
+      drift3: { mood: 'warm', when: {after: 'drift2'}, options: [
+        { effects: { social: 6, sanity: 4, progress: -2, stress: -2, money: -400 } },
+        { effects: { social: 4, insight: 1, sanity: -1, stress: -1 } },
+        { effects: { progress: 1.5, social: 1, sanity: -3 } }
+      ] },
+      ghostbug: { mood: 'fun', needProf: true, when: {from: 5}, options: [
+        { effects: { exp: 2, insight: 1, sanity: -7 } },
+        { effects: { progress: 1.5, stress: 2, sanity: -3 } },
+        { effects: { stress: -3, sanity: 1, progress: -0.5 } }
+      ] },
+      ghostbug2: { mood: 'sour', when: {after: 'ghostbug'}, options: [
+        { effects: { exp: 3, sanity: -10, stress: 1 } },
+        { effects: { exp: 2, social: 2, sanity: -6 } },
+        { effects: { progress: 1, insight: 1, sanity: -6, stress: 1 } }
+      ] },
+      ghostbug3: { mood: 'warm', when: {after: 'ghostbug2'}, options: [
+        { effects: { progress: 2.5, sanity: -9 } },
+        { effects: { social: 4, insight: 1, sanity: -5, stress: -1 } },
+        { effects: { sanity: 6, stress: -2, money: -350, progress: -0.5 } }
+      ] },
+      plant: { mood: 'fun', when: {from: 2}, options: [
+        { effects: { sanity: 2, stress: -2, progress: -0.5 } },
+        { effects: { sanity: 3, social: -1, stress: -1, progress: -0.5 } },
+        { effects: { lit: 1, sanity: 2, stress: -1, progress: -1 } }
+      ] },
+      plant2: { mood: 'fun', when: {after: 'plant'}, options: [
+        { effects: { sanity: 4, stress: -2, progress: -1, money: -300 } },
+        { effects: { social: 4, sanity: -1, stress: -1 } },
+        { effects: { insight: 2, sanity: -3, stress: -1 } }
+      ] },
+      plant3: { mood: 'warm', when: {after: 'plant2'}, options: [
+        { effects: { social: 5, sanity: 1, progress: -1 } },
+        { effects: { insight: 2, stress: -2, sanity: -5 } },
+        { effects: { progress: 1.5, stress: -1, sanity: -6 } }
+      ] },
+      store: { mood: 'warm', when: {from: 4}, options: [
+        { effects: { social: 4, sanity: 1, progress: -0.5, money: -80 } },
+        { effects: { sanity: 5, stress: -2, money: -80, progress: -1 } },
+        { effects: { progress: 1.5, sanity: -6, money: -80 } }
+      ] },
+      store2: { mood: 'warm', when: {after: 'store'}, options: [
+        { effects: { social: 6, sanity: 1, money: -300, progress: -1 } },
+        { effects: { social: 4, stress: -2, sanity: -2 } },
+        { effects: { progress: 2, sanity: -6, stress: -1 } }
+      ] },
+      hotdrink: { mood: 'warm', needProf: true, when: {from: 5}, options: [
+        { effects: { sanity: 6, stress: -1, progress: -1 } },
+        { effects: { progress: 2, sanity: -7, stress: -1 } },
+        { effects: { social: 5, sanity: -1, money: -120 } }
+      ] },
+      hotdrink2: { mood: 'warm', when: {after: 'hotdrink', from: 13}, options: [
+        { effects: { social: 5, sanity: -1, money: -120, stress: -1 } },
+        { effects: { social: 3, insight: 1, sanity: -5 } },
+        { effects: { progress: 1.5, social: 1, sanity: -6 } }
+      ] },
+      scooped2: { mood: 'warm', when: {after: 'scooped'}, options: [
+        { effects: { insight: 3, lit: 1, sanity: -7, stress: 1 } },
+        { effects: { progress: 2, sanity: -6, stress: -1 } },
+        { effects: { stress: -4, sanity: 1, progress: -0.5 } }
+      ] },
+      reject3: { mood: 'warm', when: {after: 'reject2'}, options: [
+        { effects: { social: 5, sanity: 3, money: -900, progress: -0.5 } },
+        { effects: { progress: 2.5, sanity: -8 } },
+        { effects: { social: 4, stress: -2, sanity: -2, money: -100 } }
+      ] },
+      recruit3: { mood: 'warm', when: {after: 'recruit2'}, options: [
+        { effects: { sanity: 4, progress: 0.5, social: 1, insight: -1, exp: -1 } },
+        { effects: { insight: 3, exp: 1, sanity: -8 } },
+        { effects: { social: 5, stress: -2, money: -400, sanity: -1 } }
+      ] },
+      umbrella2: { mood: 'fun', when: {after: 'umbrella'}, options: [
+        { effects: { social: 5, sanity: -2, stress: -1, progress: -0.5 } },
+        { effects: { progress: 0.5, sanity: -2 } },
+        { effects: { social: 4, stress: -2, money: -600 } }
+      ] },
+      dog2: { mood: 'warm', when: {after: 'dog'}, options: [
+        { effects: { sanity: 5, stress: -3, progress: -1 } },
+        { effects: { social: 4, sanity: -1, stress: -1 } },
+        { effects: { progress: 1.5, sanity: -5, stress: -1 } }
+      ] },
+      s_fan: { fields: ['stem'], mood: 'fun', when: {from: 2}, options: [
+        { effects: { social: 4, sanity: -4, stress: -1 } },
+        { effects: { social: 2, progress: -1, sanity: 1 } },
+        { effects: { progress: 1.5, sanity: -5, stress: 2 } }
+      ] },
+      s_led: { fields: ['stem'], mood: 'warm', needProf: true, when: {from: 4}, options: [
+        { effects: { social: 4, stress: -2, sanity: -2 } },
+        { effects: { progress: 2, sanity: -8 } },
+        { effects: { sanity: 5, stress: -2, progress: -1 } }
+      ] },
+      s_smoke: { fields: ['stem'], mood: 'sour', needProf: true, when: {from: 4}, options: [
+        { effects: { exp: 3, sanity: -9, stress: 1 } },
+        { effects: { progress: 1, money: -1200, sanity: -2 } },
+        { effects: { sanity: 4, progress: -1 } }
+      ] },
+      s_comment: { fields: ['stem'], mood: 'fun', needProf: true, when: {from: 3}, options: [
+        { effects: { exp: 2, insight: 1, sanity: -7, stress: 1 } },
+        { effects: { progress: 1, sanity: -3 } },
+        { effects: { social: 3, lit: 1, sanity: -4 } }
+      ] },
+      s_queue: { fields: ['stem'], mood: 'sour', needProf: true, when: {from: 5}, options: [
+        { effects: { progress: 1.5, sanity: -6 } },
+        { effects: { exp: 1, stress: 2, sanity: -2 } },
+        { effects: { sanity: 7, progress: -1, stress: -1 } }
+      ] },
+      s_demo: { fields: ['stem'], mood: 'sour', needProf: true, when: {from: 8}, options: [
+        { effects: { insight: 2, favor: 2, sanity: -9 } },
+        { effects: { favor: 2, sanity: -3 } },
+        { effects: { social: 4, sanity: -3, stress: 1 } }
+      ] },
+      s_junior: { fields: ['stem'], mood: 'warm', needProf: true, when: {from: 13}, options: [
+        { effects: { social: 5, stress: -2, money: -150, progress: -1 } },
+        { effects: { insight: 2, social: 2, sanity: -6 } },
+        { effects: { progress: 2, sanity: -6, stress: -1 } }
+      ] },
+      s_robot: { fields: ['stem'], mood: 'fun', when: {from: 6}, options: [
+        { effects: { exp: 2, insight: 1, sanity: -6 } },
+        { effects: { stress: -3, sanity: 1, progress: -0.5 } },
+        { effects: { social: 4, sanity: -2, stress: -1 } }
+      ] },
+      b_lunch: { fields: ['bio'], mood: 'fun', when: {from: 3}, options: [
+        { effects: { social: -1, stress: -3, sanity: 1 } },
+        { effects: { sanity: -2, social: 3 } },
+        { effects: { exp: 2, sanity: -6, social: 1 } }
+      ] },
+      b_name: { fields: ['bio'], mood: 'fun', needProf: true, when: {from: 4}, options: [
+        { effects: { exp: 2, sanity: 2, progress: -1 } },
+        { effects: { progress: 1, sanity: -5 } },
+        { effects: { social: 4, stress: -1, sanity: -2 } }
+      ] },
+      b_alarm: { fields: ['bio'], mood: 'sour', needProf: true, when: {from: 4}, options: [
+        { effects: { progress: 1, sanity: -10, stress: -1 } },
+        { effects: { social: -2, money: -300, stress: 2 } },
+        { effects: { sanity: 5, progress: -1.5, stress: 1 } }
+      ] },
+      b_first: { fields: ['bio'], mood: 'warm', needProf: true, when: {from: 3}, options: [
+        { effects: { social: 4, stress: -2, sanity: -2 } },
+        { effects: { progress: 1.5, exp: 1, sanity: -9 } },
+        { effects: { sanity: 5, stress: -2, progress: -1 } }
+      ] },
+      b_tomato: { fields: ['bio'], mood: 'warm', when: {from: 3}, options: [
+        { effects: { social: 5, sanity: 1, money: -200, progress: -1 } },
+        { effects: { sanity: 5, stress: -1, social: -1 } },
+        { effects: { insight: 2, lit: 1, sanity: -6 } }
+      ] },
+      b_count: { fields: ['bio'], mood: 'fun', needProf: true, when: {from: 4}, options: [
+        { effects: { exp: 2, sanity: -6 } },
+        { effects: { progress: 1, stress: 2, sanity: -2 } },
+        { effects: { sanity: 4, stress: -1, money: -60, progress: -0.5 } }
+      ] },
+      b_control: { fields: ['bio'], mood: 'sour', needProf: true, when: {from: 6}, options: [
+        { effects: { exp: 3, sanity: -9 } },
+        { effects: { insight: 2, exp: 1, sanity: -6, stress: 1 } },
+        { effects: { favor: 3, stress: 1, sanity: -4 } }
+      ] },
+      b_farmer: { fields: ['bio'], mood: 'warm', when: {from: 6}, options: [
+        { effects: { insight: 2, exp: 1, sanity: -6 } },
+        { effects: { social: 5, stress: -2, progress: -1 } },
+        { effects: { progress: 1.5, sanity: -5, money: 200 } }
+      ] },
+      m_normal: { fields: ['biz'], mood: 'fun', needProf: true, when: {from: 4}, options: [
+        { effects: { progress: 1, sanity: -4, money: -300 } },
+        { effects: { insight: 3, sanity: -7 } },
+        { effects: { social: 3, sanity: -3, stress: -1, progress: -0.5 } }
+      ] },
+      m_suit: { fields: ['biz'], mood: 'fun', when: {from: 5}, options: [
+        { effects: { insight: 2, social: 1, sanity: -5 } },
+        { effects: { social: 4, stress: 2, sanity: -1 } },
+        { effects: { sanity: 3, social: 2, money: -250, progress: -0.5 } }
+      ] },
+      m_slides: { fields: ['biz'], mood: 'fun', needProf: true, when: {from: 4}, options: [
+        { effects: { insight: 2, favor: 1, sanity: -7 } },
+        { effects: { progress: 1, stress: 2, sanity: -4 } },
+        { effects: { social: 3, insight: 1, sanity: -6 } }
+      ] },
+      m_boss: { fields: ['biz'], mood: 'warm', needProf: true, when: {from: 7}, options: [
+        { effects: { insight: 3, sanity: -7 } },
+        { effects: { social: 5, sanity: -2, progress: -0.5 } },
+        { effects: { progress: 2, sanity: -8 } }
+      ] },
+      m_law: { fields: ['biz'], mood: 'sour', needProf: true, when: {from: 6}, options: [
+        { effects: { lit: 3, sanity: -8, stress: 1 } },
+        { effects: { progress: 1, lit: 1, sanity: -6 } },
+        { effects: { insight: 2, favor: 2, sanity: -9 } }
+      ] },
+      m_expire: { fields: ['biz'], mood: 'sour', needProf: true, when: {from: 5}, options: [
+        { effects: { progress: 2, sanity: -10 } },
+        { effects: { social: 3, progress: 0.5, sanity: -5 } },
+        { effects: { insight: 2, lit: 1, sanity: -5, stress: 1 } }
+      ] },
+      m_page: { fields: ['biz'], mood: 'warm', when: {from: 3}, options: [
+        { effects: { social: 5, sanity: 1, money: -150 } },
+        { effects: { social: 3, stress: -2, sanity: -3 } },
+        { effects: { insight: 2, sanity: -5, stress: 1 } }
+      ] },
+      m_gone: { fields: ['biz'], mood: 'sour', needProf: true, when: {from: 8}, options: [
+        { effects: { insight: 3, sanity: -7, stress: 1 } },
+        { effects: { social: 3, insight: 1, sanity: -5 } },
+        { effects: { progress: -1, stress: -2, lit: 1, sanity: 2 } }
+      ] },
+      h_dust: { fields: ['hum'], mood: 'fun', when: {from: 4}, options: [
+        { effects: { lit: 3, sanity: -8 } },
+        { effects: { lit: 1, progress: 0.5, sanity: -4 } },
+        { effects: { social: 3, insight: 1, sanity: -4 } }
+      ] },
+      h_letter: { fields: ['hum'], mood: 'warm', when: {from: 5}, options: [
+        { effects: { progress: 1.5, insight: 1, sanity: -8 } },
+        { effects: { lit: 2, stress: -1, sanity: -4 } },
+        { effects: { sanity: 5, stress: -2, progress: -1 } }
+      ] },
+      h_record: { fields: ['hum'], mood: 'sour', needProf: true, when: {from: 5}, options: [
+        { effects: { progress: 1, insight: 1, sanity: -9 } },
+        { effects: { social: 4, sanity: -5, stress: 1 } },
+        { effects: { insight: 1, stress: -1, progress: -0.5, sanity: -1 } }
+      ] },
+      h_word: { fields: ['hum'], mood: 'fun', when: {from: 4}, options: [
+        { effects: { insight: 3, sanity: -7 } },
+        { effects: { lit: 1, progress: 0.5, sanity: -4 } },
+        { effects: { social: 4, sanity: -2, money: -150 } }
+      ] },
+      h_shop: { fields: ['hum'], mood: 'warm', when: {from: 3}, options: [
+        { effects: { lit: 3, money: -600, sanity: -2 } },
+        { effects: { social: 4, stress: -2, progress: -0.5 } },
+        { effects: { lit: 2, social: 2, sanity: -6 } }
+      ] },
+      h_dinner: { fields: ['hum'], mood: 'warm', when: {from: 6}, options: [
+        { effects: { social: 5, sanity: 2, progress: -1.5 } },
+        { effects: { insight: 2, social: 1, sanity: -6 } },
+        { effects: { progress: 1.5, sanity: -5, social: 1 } }
+      ] },
+      h_source: { fields: ['hum'], mood: 'sour', needProf: true, when: {from: 6}, options: [
+        { effects: { lit: 3, sanity: -9 } },
+        { effects: { insight: 2, progress: 0.5, sanity: -6 } },
+        { effects: { progress: -1, stress: -3, sanity: 2 } }
+      ] },
+      h_what: { fields: ['hum'], mood: 'sour', when: {from: 3}, options: [
+        { effects: { insight: 2, social: 1, sanity: -5 } },
+        { effects: { stress: -2, sanity: 1, progress: -0.5 } },
+        { effects: { social: 4, sanity: -3, stress: -1 } }
+      ] },
+      /* 階段 E 新增結束 */
     errors: { when: { from: 14 }, options: [
       { effects: { progress: 2, sanity: -15 } },
       { effects: { progress: 2, favor: -5 } },
@@ -527,22 +1063,22 @@ globalThis.GS_CONFIG = {
       { effects: { sanity: 5, stress: -2, progress: -1 } }
     ] },
     // 魔鬼教授專屬
-    redink: { when: { prof: 'demon', from: 4 }, options: [
+    redink: { hard: 0, when: { prof: 'demon', from: 4 }, options: [
       { effects: { progress: 3, sanity: -14 } },
       { effects: { progress: 2, favor: -3 } },
       { effects: { insight: 3, sanity: -7 } }
     ] },
-    rehearsal: { when: { prof: 'demon', from: 6 }, options: [
+    rehearsal: { hard: 0, when: { prof: 'demon', from: 6 }, options: [
       { effects: { progress: 2, favor: 2, sanity: -14 } },
       { effects: { progress: 1, favor: -2, stress: -1 } },
       { effects: { progress: 1, insight: 1, money: -2000 } }
     ] },
-    fivewhys: { when: { prof: 'demon', from: 8 }, options: [
+    fivewhys: { hard: 0, when: { prof: 'demon', from: 8 }, options: [
       { effects: { insight: 4, sanity: -10 } },
       { effects: { lit: 3, sanity: -3, favor: -1 } },
       { effects: { insight: 2, sanity: 1, favor: -2 } }
     ] },
-    backup: { when: { prof: 'demon', from: 14 }, options: [
+    backup: { hard: 0, when: { prof: 'demon', from: 14 }, options: [
       { effects: { progress: 2, favor: 2, sanity: -11 } },
       { effects: { insight: 2, progress: 1, stress: 3 } },
       { effects: { sanity: 8, stress: -2, progress: -1 } }
@@ -894,6 +1430,20 @@ globalThis.GS_CONFIG = {
    * caller 是來電者，每種來電者都有好消息也有壞消息。good 決定算好消息還是壞消息。
    * lasting 是接完以後影響好幾個月的變化。頭獎 lotto 另外抽，還清貸款和生活費在 game.js */
   calls: {
+      /* 階段 E 新增，文字在 tales.js。mood 是情緒，needProf 是要先有教授 */
+      soup: { caller: 'mom', good: true, options: [{ effects: { sanity: 5, social: 3, progress: -1 } }, { effects: { sanity: 4, social: 2, stress: -1 } }] },
+      keys: { caller: 'mom', good: false, options: [{ effects: { social: 5, sanity: -6 } }, { effects: { social: 2, stress: -1, money: -800 } }] },
+      title: { caller: 'dad', good: true, options: [{ effects: { social: 4, stress: -1, sanity: -1 } }, { effects: { insight: 2, sanity: -4, social: 1 } }] },
+      dream: { caller: 'grandma', good: true, options: [{ effects: { sanity: 5, social: 3, progress: -0.5 } }, { effects: { stress: -3, social: 2, sanity: -1 } }] },
+      remote: { caller: 'grandpa', good: false, options: [{ effects: { social: 5, sanity: -6 } }, { effects: { social: 3, sanity: -3 } }] },
+      gift: { caller: 'sibling', good: true, options: [{ effects: { sanity: 6, stress: 1, social: 1 } }, { effects: { social: 3, progress: 0.5, sanity: -1 } }] },
+      signature: { caller: 'sibling', good: false, options: [{ effects: { social: 5, sanity: -5 } }, { effects: { sanity: 2, social: -1 } }] },
+      moveclose: { caller: 'friend', good: true, options: [{ effects: { social: 6, sanity: 1, progress: -1, money: -300 } }, { effects: { social: 4, stress: -2, sanity: -4 } }] },
+      cancel: { caller: 'friend', good: false, options: [{ effects: { sanity: 3, social: -1, money: -600, stress: -1 } }, { effects: { progress: 1, sanity: -4, social: 1 } }] },
+      mentorcall: { caller: 'senior', good: true, needProf: true, options: [{ effects: { sanity: 6, social: 3, progress: -1.5 } }, { effects: { progress: 1, social: 1, sanity: -3 } }] },
+      photo: { caller: 'office', good: false, options: [{ effects: { social: 1, sanity: -4, stress: -1, money: -150 } }, { effects: { sanity: 1, stress: 1, social: -1 } }] },
+      pocket: { caller: 'prof', good: true, needProf: true, options: [{ effects: { stress: -4, sanity: 1, favor: -0.5 } }, { effects: { favor: 3, sanity: -2 } }] },
+      /* 階段 E 新增結束 */
     // 好消息
     lotto: { caller: 'mom', good: true, options: [{ effects: { money: 1000000, sanity: 20, stress: -20 } }] },
     dadmoney: { caller: 'dad', good: true, when: { background: ['rich', 'middle', 'self'] }, options: [{ effects: { money: 5000, stress: 1 } }, { effects: { social: 4, stress: -2 } }] },

@@ -80,7 +80,7 @@
         a.note(`通電 ${f.on.size} 塊`);
         if (!f.done) return;
         a.snd('power');
-        a.end(a.left() >= a.limit * 0.3 ? 'perfect' : 'good');
+        a.end(a.spare(0.3) ? 'perfect' : 'good');
       }
       const move = (dx, dy) => () => {
         const x = (s.at % d.cols) + dx;

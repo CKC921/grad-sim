@@ -31,7 +31,7 @@ GS_MINI.add('H1', {
       a.snd('pull');
       s.n += 1;
       if (s.n < 3) return next();
-      a.end(s.wrong ? (s.wrong < 3 ? 'good' : 'ok') : a.left() >= a.limit * 0.15 ? 'perfect' : 'good');
+      a.end(s.wrong ? (s.wrong < 3 ? 'good' : 'ok') : a.spare(0.15) ? 'perfect' : 'good');
     }
     const move = (d) => () => { s.at = (s.at + d + count) % count; draw(); };
     a.key('ArrowLeft', move(-1), { repeat: true }); a.key('ArrowRight', move(1), { repeat: true }); a.key('ArrowUp', move(-cols)); a.key('ArrowDown', move(cols));

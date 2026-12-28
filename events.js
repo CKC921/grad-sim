@@ -7,10 +7,10 @@ globalThis.GS_TEXT = {
 
   // 研究領域：影響文字和事件的說法。找教授的時間和暑訓在 config.js
   fields: {
-    stem: { name: '理工資訊類', words: { lab: '實驗室', exp: '實驗與分析力', aunt: '所以你會修電視嗎？', center: '跨域智慧創新中心' } }, // 工程、資訊、數學、物理
-    bio: { name: '醫藥生農類', words: { lab: '實驗室', exp: '實驗與分析力', aunt: '所以你會看病嗎？', center: '精準健康永續中心' } }, // 醫學、藥學、生科、農業
-    biz: { name: '商管法政類', words: { lab: '研究室', exp: '研究與分析力', aunt: '所以我可以告他嗎？', center: '前瞻治理策略中心' } }, // 商學、管理、法律、政治
-    hum: { name: '人文社會類', words: { lab: '研究室', exp: '研究與分析力', aunt: '所以你以後要當老師嗎？', center: '數位人文實踐中心' } } // 文學、歷史、社會、教育
+    stem: { name: '理工資訊類', words: { lab: '實驗室', exp: '實驗力', aunt: '所以你會修電視嗎？', center: '跨域智慧創新中心' } }, // 工程、資訊、數學、物理
+    bio: { name: '醫藥生農類', words: { lab: '實驗室', exp: '實驗力', aunt: '所以你會看病嗎？', center: '精準健康永續中心' } }, // 醫學、藥學、生科、農業
+    biz: { name: '商管法政類', words: { lab: '研究室', exp: '分析力', aunt: '所以我可以告他嗎？', center: '前瞻治理策略中心' } }, // 商學、管理、法律、政治
+    hum: { name: '人文社會類', words: { lab: '研究室', exp: '分析力', aunt: '所以你以後要當老師嗎？', center: '數位人文實踐中心' } } // 文學、歷史、社會、教育
   },
 
   // 主角的性別只影響外觀和稱呼
@@ -68,11 +68,11 @@ globalThis.GS_TEXT = {
   view: { ask: '用哪一種版面玩？', title: '版面', desktop: '電腦版', mobile: '手機版' },
 
   stats: {
-    progress: '論文進度', sanity: '精神', stress: '壓力', favor: '好感度', money: '存款',
-    lit: '文獻力', exp: '{exp}', insight: '問題意識', slots: '下個月時間', loan: '就學貸款', grade: '成績', social: '人際'
+    progress: '進度', sanity: '精神', stress: '壓力', favor: '好感度', money: '存款',
+    lit: '文獻力', exp: '{exp}', insight: '問題意識', slots: '下月時間', loan: '學貸', grade: '成績', social: '人際'
   },
   statNotes: {
-    sanity: '太低會拖累研究，歸零要補眠 2 格',
+    sanity: '歸零要補眠',
     stress: '長期累積，太高時恢復和研究都變差',
     favor: '口試要達到 60，每月會自然下滑'
   },
@@ -93,14 +93,14 @@ globalThis.GS_TEXT = {
   },
 
   actions: {
-    course: { name: '修課', note: '選課後整學期固定佔格' },
-    read: { name: '讀論文', note: '替之後的研究備料' },
-    research: { name: '做研究', note: '先讀論文，做得快也學得多' },
-    meeting: { name: '準備 meeting', note: '沒準備會被記得' },
-    work: { name: '打工', note: '薪水比研究津貼真實' },
-    sleep: { name: '睡覺', note: '同月重複，效果遞減' },
-    leisure: { name: '休閒', note: '壓力靠它慢慢降' },
-    treat: { name: '花錢放鬆', note: '吃頓好的，暫時不看信箱' }
+    course: { name: '修課', note: '選課後整學期固定佔格', more: '' },
+    read: { name: '讀論文', note: '替之後的研究備料', more: '一格存 3 篇，做研究時會用到。' },
+    research: { name: '做研究', note: '先讀論文，做得快也學得多', more: '每一格用掉一篇存量。成果看手氣。' },
+    meeting: { name: '準備 meeting', note: '沒準備會被記得', more: '一整個月都沒放，好感度會掉，壓力會上升。' },
+    work: { name: '打工', note: '薪水比研究津貼真實', more: '錢馬上進帳，精神馬上出帳。' },
+    sleep: { name: '睡覺', note: '最便宜的藥', more: '同一個月重複放，效果會越來越少。' },
+    leisure: { name: '休閒', note: '壓力靠它慢慢降', more: '同一個月重複放，效果會越來越少。' },
+    treat: { name: '花錢放鬆', note: '吃頓好的，暫時不看信箱', more: '降壓最快，但要花錢。和休閒一起算遞減。' }
   },
 
   backgrounds: {
@@ -260,30 +260,12 @@ globalThis.GS_TEXT = {
         hot: { label: '改做最近很紅的題目', result: '教授眼睛亮了。你也是，因為上週有四十篇新論文要讀。' }
       }
     },
-    topicMiss: {
-      title: '題目還定不下來', text: '定題目需要論文進度 10、文獻力 20，現在還不夠。通過以前，論文進度最多只能到 25。',
-      options: {
-        push: { label: '這個月惡補文獻', result: '你一口氣讀了十五篇，其中有三篇其實是同一篇。' },
-        talk: { label: '跟教授說需要時間', result: '教授說可以，並分享了他當年三週就定題目的故事。', byProf: {
-          demon: { result: '教授說可以，然後打開行事曆，跟你約了下一次、再下一次，還有下下次。' }
-        } }
-      }
-    },
     midterm: {
       title: '中段進度報告', text: '台下坐了三位老師。第一張投影片還沒講完，已經有人舉手。',
       options: {
         accept: { label: '虛心接受所有建議', result: '建議一共十七點，其中第三點和第九點互相矛盾。你全部寫下來了。' },
         defend: { label: '逐點說明你的選擇', result: '你講得很完整。教授在旁邊默默把茶喝完了。' },
         split: { label: '會後個別請教', busy: '跟三位老師個別討論', result: '每位老師都很親切，也都希望你下個月再來一次。' }
-      }
-    },
-    midtermMiss: {
-      title: '中段報告還沒準備好', text: '中段報告需要論文進度 45，現在還不夠。通過以前，論文進度最多只能到 65。',
-      options: {
-        push: { label: '把手上的結果先整理出來', result: '整理完發現，其實比想像中多。只是分散在十一個資料夾裡。' },
-        talk: { label: '跟教授討論延一個月', result: '教授同意了，順便把日期寫上白板，用紅筆，框起來。', byProf: {
-          angel: { result: '教授說沒問題，要延兩個月也可以。你自己把日期寫上了白板。' }
-        } }
       }
     },
     shop: {
@@ -359,8 +341,6 @@ globalThis.GS_TEXT = {
     missed_family: '{who}傳來訊息：「沒事，只是想問你吃飯了沒。」',
     missed_friend: '{who}傳來訊息：「剛剛沒什麼急事，你先忙，有空再聊。」',
     stressHint: '最近比較緊繃。可以在配置放一格「休閒」，或按「壓力」旁的按鈕找人聊聊。',
-    topicAgain: '題目還沒定下來。教授在走廊遇到你，問了同一個問題。',
-    midtermAgain: '中段報告又延了一個月。白板上的紅框加粗了。',
     trained_serious: '暑訓結束。學弟妹自己跑完了第一組結果，順便抓到你的一個錯。',
     trained_handout: '暑訓結束。學弟妹把講義的錯字全部標出來還給你，你終於看懂第三章。',
     trained_tricks: '暑訓結束。學弟妹在你桌上放了一包餅乾，紙條寫著「{me}辛苦了」。',
@@ -493,37 +473,9 @@ globalThis.GS_TEXT = {
   },
 
   // 新手引導。全部看完約 1 分鐘，改文字時注意長度
-  tutorial: {
-    cards: [
-      { title: '你是誰', text: '你是剛報到的碩士生。指導教授有天使也有魔鬼，什麼時候找、會遇到誰，看領域和運氣。' },
-      { title: '目標', text: '在 {maxMonth} 個月內畢業。第 {gradMonth} 個月畢業就算準時。' },
-      {
-        title: '怎麼畢業', text: '四項都達標，月底口試一定通過。',
-        list: [
-          ['時間', '待到第 {gradMonth} 個月', '{gradMonth} 個月'],
-          ['學分', '每學期選課，考試要過', '{credits}'],
-          ['論文進度', '「讀論文」搭配「做研究」', '{progress}'],
-          ['教授好感度', '找到教授後「準備 meeting」', '{favor}']
-        ]
-      },
-      { title: '你要做的事', text: '每個月開始前，時間會等你。分配好 {slots} 格時間，按「過這個月」，遇到事情再做選擇。' }
-    ],
-    steps: [
-      {
-        target: '[data-card="plan"]', title: '生活配置', text: '每月 {slots} 格，先點格子，再選行動。選課後，修課會固定佔格，剩下的才歸你。',
-        practice: { text: '選課後，修課整學期固定佔格，剩下的歸你。現在換掉一格試試看。', button: '試試看' }
-      },
-      { target: '[data-card="status"]', title: '狀態', text: '精神太低，研究會變慢。壓力會累積，記得休閒或找人聊聊。「身邊的人」裡的人際關係，由事件和電話決定，會影響求職。' },
-      { target: '[data-card="oral"]', title: '畢業條件', text: '學期第 {midterm}、{final} 個月考試，可能多佔一格。成績換成 GPA，影響求職和起薪。翹課會扣分。' },
-      { target: '[data-card="wallet"]', title: '荷包', text: '每月自動收支。快見底時，要拿時間去打工。' },
-      { target: '.controls', title: '時間', text: '預設每月等你確認，想快一點可以改成自動前進。「下一個」會跑到下次抉擇。按「？」能重看教學。' }
-    ],
-    example: '例如選「準備 meeting」，換成「做研究」，看最下面的預估怎麼變。',
-    exampleAlone: '例如選「休閒」，換成「睡覺」，看最下面的預估怎麼變。'
-  },
-
   // 履歷卡的稱號和一句話感想
   honors: {
+    early: { name: '提早下班', line: '第 21 個月就口試完。系辦以為你是來加退選的。' },
     legend: { name: '都市傳說', line: '學弟妹說有人兩年畢業，還拿了一堆 offer，聽起來像編的。' },
     rested: { name: '懂得停下來的人', line: '中途休息過，也走完了。兩件事都算數。' },
     worker: { name: '雙班制研究生', line: '白天做研究，晚上上班。行事曆排得比期刊版面還滿。' },

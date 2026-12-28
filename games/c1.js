@@ -24,7 +24,7 @@ GS_MINI.add('C1', {
       a.hit();
       a.el(`<li>搶到了：${names[s.n - 1]}</li>`, list);
       if (s.n < 3) return wait();
-      a.end(a.grade(s.total / 3 + s.early * 0.25, [0.42, 0.65, 1.1]));
+      a.end(a.grade(s.total / 3 + s.early * 0.25, [0.48, 0.7, 1.1]));
     });
     const draw = (cls, text) => { b.className = 'big ' + cls; b.querySelector('b').textContent = text; };
     function wait() {

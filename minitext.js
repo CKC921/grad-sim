@@ -2,10 +2,14 @@
 globalThis.GS_MINI_TEXT = {
   grades: { perfect: '完美', good: '不錯', ok: '普通', fail: '沒過', skip: '跳過', done: '刮完了' },
   slowOn: '已放寬時間',
+  first: '先試玩', try: '試玩', direct: '直接開始', start: '開始',
+  trying: '試玩，不計分', back: '回說明', tip: '正確做法：{how}', got: '懂了！', gotNote: '就是這樣。準備好就開始。', tryAgain: '再試一次', real: '正式開始',
+  retry: '再挑戰（精神 −{cost}，剩 {left} 次）', take: '收下', top: '目前最好：{grade}', tired: '精神低於 {min}，先不要再挑戰了。',
+  guest: '隔壁{field}的朋友請你幫忙',
   room: { title: '練習室', note: '每款都能單獨玩，只記最佳評價，不影響正式進度。', none: '還沒玩過' },
   menu: { title: '小遊戲', on: '會出現', off: '全部關閉', normal: '一般時間', slow: '放寬時間（1.5 倍）' },
   log: '小遊戲：{name}', oral: '面試分數',
-  album: { title: '圖鑑', note: '只記在這台裝置上。', endings: '結局', events: '遇過的事', minis: '小遊戲' },
+  album: { title: '圖鑑', note: '只記在這台裝置上。', endings: '結局', events: '遇過的事', minis: '小遊戲', stories: '小故事' },
   // 評價後面的一句話
   lines: {
     perfect: ['這件事可以寫進履歷，雖然不知道寫在哪一欄。', '旁邊的人停下來看你。你假裝這很平常。', '太順了，你開始懷疑哪裡有錯。'],

@@ -7,6 +7,22 @@ globalThis.GS_PROFESSOR = (function () {
   const SPIN_MS = 3200;
   const SLICES = 8; // 天使和魔鬼交錯，各佔一半
   const TYPES = ['angel', 'demon'];
+  const C = globalThis.GS_CONFIG;
+  // 天使和魔鬼的差別：每月壓力、沒準備 meeting、能力成長和專屬能力。圖示數越多越重。mine 是抽到的那一位
+  function compare(mine) {
+    const { icon } = globalThis.GS_ICONS;
+    const t = T.profSkill;
+    const col = (k) => {
+      const p = C.profs[k];
+      const times = (id, n) => `<span class="c-${id}">${icon(id).repeat(n)}</span>`;
+      const cells = [times('stress', k === 'angel' ? 1 : 2) + (p.monthly.stress > 0 ? '+' : '−') + Math.abs(p.monthly.stress), times('favor', k === 'angel' ? 1 : 2) + '×' + p.miss, times('exp', k === 'angel' ? 1 : 2) + '×' + p.grow, `<b>${t[k].name}</b>`];
+      return `<div class="cmp-col ${k}${k === mine ? ' mine' : ''}">${SCENES.professorPic(k)}<b>${T.profs[k].name}</b>${cells.map((x) => `<p>${x}</p>`).join('')}</div>`;
+    };
+    const x = C.profs[mine].skill;
+    return `<div class="cmp"><div class="cmp-col names"><i></i><b></b>${Object.values(t.compare).map((n) => `<p>${n}</p>`).join('')}</div>${TYPES.map(col).join('')}</div>
+      <p class="cmp-how"><b>${t[mine].name}</b>：${t[mine].how.replace('{cells}', x.cells)}</p>
+      <ol class="cmp-perks">${t[mine].perks.map((perk, i) => `<li><b>${x.levels[i]}</b>${perk}</li>`).join('')}</ol>`;
+  }
   const COLORS = { angel: '#cfe6f2', demon: '#f0aa9c' };
 
   let timer = 0;
@@ -72,7 +88,7 @@ globalThis.GS_PROFESSOR = (function () {
       const line = (wish === p.draw ? t.match : t.differ).replace('{wish}', t[wish].name).replace('{draw}', who.name);
       page(`<div class="meet ${p.draw}">${SCENES.professorPic(p.draw)}<div>
         <p class="when">${line}</p><h1>${who.name}</h1><p class="story">${who.intro}</p>
-        <ul>${who.traits.map((x) => `<li>${x}</li>`).join('')}</ul>
+        ${compare(p.draw)}
         <div class="foot">${p.last ? '' : `<button class="btn big" id="later">${t.later}</button>`}<button class="btn primary big" id="accept">${t.accept}</button></div></div></div>`);
       el.querySelector('#accept').onclick = () => onDone('accept', wish);
       if (!p.last) el.querySelector('#later').onclick = () => onDone('later', wish);
@@ -82,5 +98,5 @@ globalThis.GS_PROFESSOR = (function () {
     ask();
   }
 
-  return { start };
+  return { start, compare };
 })();

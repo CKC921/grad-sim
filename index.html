@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="mobile.css">
   <link rel="stylesheet" href="mini.css">
+  <link rel="stylesheet" href="act.css">
 </head>
 <body>
   <div id="stage">
@@ -34,25 +35,26 @@
           <section class="card" data-card="student"><div id="student" class="body"></div></section>
           <section class="card" data-card="status"><div id="status" class="body"></div></section>
           <section class="card" data-card="skills"><div id="skills" class="body"></div></section>
+          <section class="card" data-card="delta"><div id="delta" class="body"></div></section>
         </div>
         <div class="col mid">
-          <div id="scene"></div>
+          <p id="goal"></p>
+          <div class="top-row"><div id="scene"></div><button id="month-card" data-pop="month-card" aria-label="本月狀況" hidden></button></div>
           <section class="card" data-card="plan"><div id="plan" class="body"></div></section>
-          <div id="ongoing" class="card" hidden></div>
           <section class="card" data-card="log"><div id="log" class="body" tabindex="0"></div></section>
         </div>
         <div class="col right">
-          <section class="card" data-card="delta"><div id="delta" class="body"></div></section>
           <section class="card" data-card="oral"><div id="oral" class="body"></div></section>
           <section class="card" data-card="wallet"><div id="wallet" class="body"></div></section>
+          <div id="ongoing" class="card" hidden></div>
           <section class="card" data-card="people"><div id="people" class="body"></div></section>
         </div>
       </div>
-      <div id="money-detail" class="card" hidden></div>
-      <div id="gpa-detail" class="card" hidden></div>
+      <div id="pop" class="card" role="dialog" hidden></div>
       <div id="m-foot"><button id="m-go" class="btn primary"></button></div>
       <button id="waiting" class="btn primary" hidden>有個抉擇在等你</button>
       <div id="modal" class="modal" hidden></div>
+      <div id="toast" role="status" hidden></div>
     </section>
 
     <section id="end-screen" class="screen" hidden></section>
@@ -67,17 +69,28 @@
   <script src="events.js"></script>
   <script src="stories.js"></script>
   <script src="calls.js"></script>
+  <script src="people.js"></script>
+  <script src="months.js"></script>
+  <script src="tales.js"></script>
+  <script src="openers.js"></script>
+  <script src="lessons.js"></script>
   <script src="text.js"></script>
   <script src="game.js"></script>
+  <script src="icons.js"></script>
   <script src="scenes.js"></script>
   <script src="opening.js"></script>
   <script src="professor.js"></script>
+  <script src="memoir.js"></script>
   <script src="ending.js"></script>
   <script src="tutorial.js"></script>
   <script src="strategies.js"></script>
   <script src="demo.js"></script>
   <script src="minitext.js"></script>
+  <script src="demos.js"></script>
   <script src="minigame.js"></script>
+  <script src="acts.js"></script>
+  <script src="show.js"></script>
+  <script src="decor.js"></script>
   <script src="games/c1.js"></script>
   <script src="games/c2.js"></script>
   <script src="games/c3.js"></script>

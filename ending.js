@@ -55,7 +55,7 @@ globalThis.GS_ENDING = (function () {
     const apply = K.canApply(game);
     page(`<div class="finale">${picture()}<div>
       <p class="when">第 ${game.month} 個月</p><h1>${e.title}</h1><p class="story">${e.text}</p>
-      <button class="btn primary big" id="next">${apply ? '開始求職' : '看碩班履歷卡'}</button></div></div>`, apply ? offers : resume);
+      <button class="btn primary big" id="next">${apply ? '開始求職' : T.memoir.title}</button></div></div>`, apply ? offers : memoir);
   }
 
   /* ---------------- 求職 ---------------- */
@@ -69,10 +69,10 @@ globalThis.GS_ENDING = (function () {
     const got = list.filter((x) => x.offer).length;
     const text = T.jobs;
     globalThis.GS_SOUND.cue(got ? 'offer' : 'reject');
-    page(`<div class="jobs">
+    page(`<div class="jobs">${globalThis.GS_TUTORIAL.lesson('jobs')}
       <h1>${got ? `拿到 ${got} 個 offer` : text.none.title}</h1>
       <p class="story">${got ? (round === 2 ? text.second : text.lead) : text.none.text}</p>
-      <p class="grade-line">歷年 GPA：<b>${gpaText()}</b>　起薪加成：<b>${percent(K.raiseOf(game))}</b>　人際關係：<b>${num(game.stats.social)}</b>${game.tough ? `　抗壓性：<b>${game.tough}</b>，每一家都加 ${num(game.tough * C.jobs.tough)} 分` : ''}</p>
+      <p class="grade-line">歷年 GPA：<b>${gpaText()}</b>　起薪加成：<b>${percent(K.raiseOf(game))}</b>　人際關係：<b>${num(game.stats.social)}</b>${K.profPerk(game, 'job', 0) ? `　${T.profSkill.demon.name}：每一家都加 ${K.profPerk(game, 'job', 0)} 分` : ''}</p>
       <div class="job-list">${list.map((x) => `
         <button class="job ${x.quality}" data-i="${x.index}" ${x.offer ? '' : 'disabled'}>
           <span class="tag">${text.quality[x.quality].name}</span>
@@ -109,18 +109,22 @@ globalThis.GS_ENDING = (function () {
       <p class="story">${loan ? `貸款共 ${num(loan)}，約等於 <b>${num(months)}</b> 個月薪水。${T.jobs.loan}` : T.jobs.noLoan}</p>
       ${game.covered ? `<p class="story lotto-note">${T.phone.lotto.settle}</p>` : ''}
       <p class="fiction">${T.jobs.fiction}</p>
-      <button class="btn primary big" id="next">看碩班履歷卡</button></div>`, resume);
+      <button class="btn primary big" id="next">${T.memoir.title}</button></div>`, memoir);
   }
+
+  /* ---------------- 碩班回憶錄 ---------------- */
+  const memoir = () => globalThis.GS_MEMOIR.play(root, game, picture(), resume);
 
   /* ---------------- 碩班履歷卡 ---------------- */
   function honor() {
     const s = game.stats;
     const graduated = K.canApply(game);
     if (!graduated) return game.ending;
+    if (game.month <= C.time.oralMonth) return 'early';
     if (game.ending === 'ontime' && job.offers >= 4) return 'legend';
     if (game.tally.restMonths) return 'rested';
     if (game.tally.cells.work >= 24) return 'worker';
-    if (game.tough >= C.jobs.trained) return 'trained';
+    if (game.prof.type === 'demon' && K.profLevel(game) === 3) return 'trained';
     const top = SKILLS.reduce((a, b) => (s[b] > s[a] ? b : a));
     if (s[top] >= 65) return top;
     if (s.favor >= 88) return 'trusted';
@@ -160,7 +164,7 @@ globalThis.GS_ENDING = (function () {
       <div class="resume-left">
         <p class="when">碩班履歷卡</p>
         <div class="id"><div class="photo">${globalThis.GS_SCENES.avatar(K.canApply(game) ? 'good' : 'plain', game.gender)}</div>
-          <p><b>${esc(player.name)}</b><br>${T.fields[game.field].name}<br>${T.backgrounds[game.background].name}，${T.livings[game.living].name}<br>第 ${game.month} 個月，${T.endings[game.ending].title}<br>${game.prof ? `${T.profs[game.prof.type].name}${game.tough ? `，抗壓性 ${game.tough}` : ''}` : T.profs.none}<br>開局：${T.modes[player.mode].name}</p></div>
+          <p><b>${esc(player.name)}</b><br>${T.fields[game.field].name}<br>${T.backgrounds[game.background].name}，${T.livings[game.living].name}<br>第 ${game.month} 個月，${T.endings[game.ending].title}<br>${game.prof ? `${T.profs[game.prof.type].name}，${T.profSkill[game.prof.type].name} ${game.skill}` : T.profs.none}<br>開局：${T.modes[player.mode].name}</p></div>
         <h1>${t.name}</h1>
         <p class="story">${t.line}</p>
         ${AGAIN}
@@ -173,7 +177,7 @@ globalThis.GS_ENDING = (function () {
             ${job ? `<p>${job.company}，${job.role}</p><p>月薪 ${num(job.salary)}，拿到 ${job.offers} 個 offer</p>` : `<p>學分 ${game.credits}/${C.course.credits}，論文進度 ${num(s.progress)}</p><p>打工 ${game.tally.cells.work} 格</p>`}
             <p>存款 ${num(s.money)}，貸款 ${num(K.loanTotal(game))}</p>${game.livingLoan ? `<p>學雜費 ${num(game.studentLoan)}，生活費 ${num(game.livingLoan)}</p>` : ''}</section>
         </div>
-        <section><h2>關鍵選擇</h2><ul class="keys">${keyChoices()}</ul></section>
+        <section><h2>關鍵選擇</h2><ul class="keys">${keyChoices()}</ul>${C.people.who.filter((id) => game.people[id].story).map((id) => `<p class="crew-story">${globalThis.GS_ICONS.hearts(1, 1)}${T.crew[id].name}：${T.crew[id].storyTitle}</p>`).join('')}</section>
         <section>
           <div class="legend">${LINES.map((k) => `<span class="c-${k}">${T.stats[k]}</span>`).join('')}<small>橫軸是月份，存款以本局最高點為滿格</small></div>
           ${chart()}

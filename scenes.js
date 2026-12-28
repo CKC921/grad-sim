@@ -51,9 +51,29 @@ globalThis.GS_SCENES = (function () {
       rect(823, 146, 5, 62, '#c9a172') + rect(812, 206, 27, 8, '#a07c52', 2) + '<path d="M810 152h31M810 152l-7 22h14zM841 152l-7 22h14z" stroke="#c9a172" stroke-width="3" fill="none"/><path d="M802 174h16q-8 11-16 0zM833 174h16q-8 11-16 0z" fill="#d6c26d"/>'
   };
 
+  // 旁邊的座位：同學都在、走了一個、都空了、換成新的學弟妹。n 是超過準時期限幾個月
+  const matesAt = (n) => (n <= 0 ? 'both' : n <= 2 ? 'one' : n <= 6 ? 'none' : 'new');
+  const SEATS = [[246, 166], [322, 168]];
+  function mates(kind) {
+    const seat = ([x, y]) => rect(x - 26, y + 4, 52, 60, '#3d4a47', 8) + rect(x - 20, y + 10, 40, 40, '#4e5d59', 6); // 沒有人的椅背
+    const who = { both: [['#6f8fb0', '#5a5350', 0], ['#a7788f', '#3a2f2c', 1]], one: [['#6f8fb0', '#5a5350', 0], null], none: [null, null], new: [['#e0b84f', '#2f2a35', 1], ['#7cab5c', '#4a3a30', 0]] }[kind];
+    return `<g class="mates">${SEATS.map((p, i) => {
+      const w = who[i];
+      if (!w) return seat(p);
+      const [x, y] = p;
+      return (w[2] ? `<path d="M${x - 22} ${y + 2}c0-16 9-22 22-22s22 6 22 22l3 30q-25 10-50 0z" fill="${w[1]}"/>` : '') +
+        `<path d="M${x - 32} ${y + 64}c0-32 12-44 32-44s32 12 32 44z" fill="${w[0]}"/><circle cx="${x}" cy="${y}" r="19" fill="#e8bd97"/><path d="M${x - 20} ${y}c-2-18 8-23 20-23s22 5 20 23c-8-8-32-8-40 0z" fill="${w[1]}"/>` +
+        `<g fill="#15191a"><circle cx="${x - 7}" cy="${y + 4}" r="2.4"/><circle cx="${x + 7}" cy="${y + 4}" r="2.4"/></g>`;
+    }).join('')}</g>`;
+  }
+
   function lab(o) {
     const n = o.night;
     const wall = n ? '#10302a' : '#2a6156';
+    let at = 0; // 右邊的層架。有學期任務送的擺飾就擺擺飾，沒有就放原本的書
+    const shelf = o.shelf ? rect(690, 126, 220, 7, '#c9a172') + o.shelf.replace(/<svg class="decor"/g, () => `<svg x="${692 + 74 * at++}" y="59" width="70" height="70"`) :
+      rect(690, 74, 220, 8, '#c9a172') + rect(704, 34, 40, 40, '#7f9c93') + rect(750, 24, 26, 50, '#b3614c') +
+      rect(780, 30, 20, 44, '#d6c26d') + rect(804, 22, 24, 52, '#5a7fa0') + rect(844, 44, 52, 30, '#a9b7ae', 3);
     const papers = Array.from({ length: Math.min(9, Math.floor(o.progress / 11)) }, (_, i) =>
       rect(842 + (i % 2) * 4, 208 - i * 8, 66, 7, i % 3 ? '#e9e6d8' : '#cfcab8', 1)).join('');
     return svg(
@@ -63,9 +83,8 @@ globalThis.GS_SCENES = (function () {
       rect(262, 30, 108, 116, '#b98d5f', 3) + rect(272, 40, 38, 38, '#f7d74a') + rect(320, 46, 38, 38, '#f594bd') + rect(280, 92, 38, 38, '#5cd9ec') + rect(326, 98, 34, 34, '#eae5d4') +
       '<g fill="#15191a" opacity=".5"><rect x="278" y="52" width="24" height="4"/><rect x="278" y="62" width="16" height="4"/><rect x="326" y="58" width="24" height="4"/><rect x="286" y="106" width="24" height="4"/><rect x="286" y="116" width="14" height="4"/></g>' +
       (o.prof ? professor(o.prof, 118, 98, 0.54) : '') + // 站在窗邊的教授
-      // 層架
-      rect(690, 74, 220, 8, '#c9a172') + rect(704, 34, 40, 40, '#7f9c93') + rect(750, 24, 26, 50, '#b3614c') +
-      rect(780, 30, 20, 44, '#d6c26d') + rect(804, 22, 24, 52, '#5a7fa0') + rect(844, 44, 52, 30, '#a9b7ae', 3) +
+      mates(o.mates || 'both') +
+      shelf +
       // 桌面
       rect(0, 214, 940, 16, '#c9a172') + rect(0, 230, 940, 70, n ? '#0a1f1b' : '#17463d') +
       // 兩台螢幕
@@ -166,14 +185,23 @@ globalThis.GS_SCENES = (function () {
   const message = (type, x, y) => (type ? `<g>${rect(x, y, 116, 66, '#eef2e6', 12)}<path d="M${x + 20} ${y + 64}l-6 18 26-18z" fill="#eef2e6"/>` +
     professor(type, x + 6, y + 4, 0.27) + `${rect(x + 64, y + 18, 40, 6, '#8c9a92')}${rect(x + 64, y + 32, 28, 6, '#8c9a92')}</g>` : '');
 
+  /* 表情：[眼睛, 嘴巴]。great 很好、good 不錯、plain 普通、tired 累、tense 緊繃、empty 沒電、worry 擔心 */
+  const dots = '<circle cx="37" cy="50" r="3.6" fill="#2a2528"/><circle cx="59" cy="50" r="3.6" fill="#2a2528"/>';
+  const ink = (d, w, c) => `<path d="${d}" stroke="${c || '#2a2528'}" stroke-width="${w || 3}" fill="none" stroke-linecap="round"/>`;
+  const FACES = {
+    great: [ink('M31 51q6-8 12 0M53 51q6-8 12 0', 3.6) + '<circle cx="30" cy="60" r="4.5" fill="#f2a58e" opacity=".8"/><circle cx="66" cy="60" r="4.5" fill="#f2a58e" opacity=".8"/>', 'M37 61q11 14 22 0'],
+    good: [dots, 'M38 64q10 9 20 0'],
+    plain: [dots, 'M40 66h16'],
+    tired: [ink('M31 50h11M54 50h11', 4) + ink('M32 57q5 3 9 0M55 57q5 3 9 0', 2.5, '#b98a6a'), 'M40 68q8-6 16 0'],
+    tense: [dots + ink('M30 43l11 3M66 43l-11 3', 3) + '<path d="M72 32c4 6 5 8 5 10a5 5 0 0 1-10 0c0-2 1-4 5-10z" fill="#7cc4de"/>', 'M37 67l4-4 4 4 4-4 4 4 4-4 4 4'],
+    empty: [ink('M31 47l9 7M40 47l-9 7M55 47l9 7M64 47l-9 7', 3.2) + ink('M32 60q5 3 9 0M55 60q5 3 9 0', 2.5, '#b98a6a'), 'M41 69q7-8 14 0q-7 6-14 0'],
+    worry: [dots + ink('M30 45l10-3M66 45l-10-3', 2.6), 'M41 68q7-5 14 0']
+  };
   // 主角的正面半身，畫在 96×112 的範圍裡，表情跟著精神和壓力變
   function bust(mood, gender) {
     const look = typeof gender === 'object' ? gender : LOOK[gender] || LOOK.male; // 也可以直接給造型
     const hair = look.hair || HAIR;
-    const mouth = { good: 'M38 64q10 9 20 0', plain: 'M40 66h16', tired: 'M40 68q8-6 16 0' }[mood];
-    const eyes = mood === 'tired'
-      ? '<path d="M31 50h11M54 50h11" stroke="#2a2528" stroke-width="4"/><path d="M32 57q5 3 9 0M55 57q5 3 9 0" stroke="#b98a6a" stroke-width="2.5" fill="none"/>'
-      : '<circle cx="37" cy="50" r="3.6" fill="#2a2528"/><circle cx="59" cy="50" r="3.6" fill="#2a2528"/>';
+    const [eyes, mouth] = FACES[mood] || FACES.plain;
     return (look.long ? `<path d="M19 50c-3-28 11-38 29-38s32 10 29 38l2 38q-31 12-62 0z" fill="${hair}"/>` : '') +
       `<path d="M10 112c0-28 14-36 38-36s38 8 38 36z" fill="${look.shirt}"/>` + '<path d="M36 76h24l-12 14z" fill="#e8bd97"/>' +
       '<ellipse cx="48" cy="50" rx="25" ry="28" fill="#e8bd97"/>' +
@@ -194,11 +222,11 @@ globalThis.GS_SCENES = (function () {
     office: { back: '#dcd8c8', shirt: '#3d5a6e', long: true, add: '<rect x="52" y="92" width="18" height="12" rx="2" fill="#eef2e6"/>' },
     landlord: { back: '#dccbb5', shirt: '#8a6a45', hair: '#6d655e', add: '<path d="M62 94h14M72 94v6M67 94v5" stroke="#f7d74a" stroke-width="3"/>' }
   };
-  // o：{ prof 教授類型, sibling、senior 的性別, odd 第幾個朋友 }
+  // o：{ prof 教授類型, sibling、senior 的性別, odd 第幾個朋友, mood 表情 }
   function caller(kind, o) {
     if (kind === 'prof' && o.prof) return professorPic(o.prof);
     const look = CALLERS[{ sibling: o.sibling, senior: o.senior === 'female' ? 'seniorF' : 'seniorM', friend: o.odd ? 'friendA' : 'friendB', classmate: o.odd ? 'friendA' : 'friendB' }[kind] || kind];
-    const pic = look ? bust('plain', look) + (look.add || '')
+    const pic = look ? bust(o.mood || 'plain', look) + (look.add || '')
       : '<path d="M10 112c0-28 14-36 38-36s38 8 38 36z" fill="#5c6f69"/><ellipse cx="48" cy="48" rx="25" ry="28" fill="#5c6f69"/><path d="M40 42q1-9 9-8 9 1 7 9-1 5-8 8v5" stroke="#eef2e6" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="48" cy="64" r="3" fill="#eef2e6"/>';
     return `<svg viewBox="0 0 96 112" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${rect(0, 0, 96, 112, look ? look.back : '#a9b8b1')}${pic}</svg>`;
   }
@@ -221,6 +249,6 @@ globalThis.GS_SCENES = (function () {
 
   return {
     draw: (id, o) => ({ day: () => lab(Object.assign({}, o, { night: false })), night: () => lab(Object.assign({}, o, { night: true })), rent: () => rental(o), family: () => home(o) })[id](),
-    avatar, caller, ending, professor, professorPic
+    matesAt, avatar, caller, ending, professor, professorPic
   };
 })();

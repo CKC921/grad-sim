@@ -42,7 +42,7 @@ GS_MINI.add('H3', {
       draw();
       const ok = s.order.filter((p, k) => p === k).length;
       a.note(s.pick === null ? `拼對 ${ok}／${s.order.length} 塊` : '再點另一塊，和它交換');
-      if (ok === s.order.length) a.end(a.left() >= a.limit * 0.15 ? 'perfect' : 'good');
+      if (ok === s.order.length) a.end(a.spare(0.15) ? 'perfect' : 'good');
     }
     const n = s.order.length;
     const move = (d) => () => { s.at = (s.at + d + n) % n; draw(); };

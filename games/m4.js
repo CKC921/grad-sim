@@ -46,7 +46,7 @@ GS_MINI.add('M4', {
       if (total() !== s.rounds[s.n].goal) return;
       a.snd('till');
       s.n += 1;
-      if (s.n === s.rounds.length) { s.n -= 1; return a.end(a.left() >= a.limit * 0.2 ? 'perfect' : 'good'); }
+      if (s.n === s.rounds.length) { s.n -= 1; return a.end(a.spare(0.2) ? 'perfect' : 'good'); }
       s.wait = true;
       a.after(0.5, () => { s.wait = false; next(); });
     }

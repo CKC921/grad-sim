@@ -31,7 +31,7 @@ GS_MINI.add('S4', {
       layer.insertAdjacentHTML('beforeend', box(s.x, y(), s.w, s.n));
       s.n += 1;
       a.snd('drop', s.streak);
-      if (s.n === goal) return a.end(s.w >= 100 ? 'perfect' : 'good');
+      if (s.n === goal) return a.end(s.w >= (a.level ? 112 : 100) ? 'perfect' : 'good');
       next();
     };
     a.btn({ x: 0, y: 0, w: 360, h: 400, cls: 'clear', label: '放下', key: ' ', show: false }, drop);

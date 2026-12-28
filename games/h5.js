@@ -35,7 +35,7 @@ GS_MINI.add('H5', {
       a.snd('type', Math.min(10, s.streak));
       say(off < 0.13 ? '剛好' : '差一點');
     };
-    ['D', 'F', 'J', 'K'].forEach((k, i) => a.btn({ x: 4 + i * 90, y: 306, w: 82, h: 88, cls: 'tile', html: `<b>${k}</b>`, key: k.toLowerCase(), show: false }, () => hit(i)));
+    ['D', 'F', 'J', 'K'].forEach((k, i) => a.btn({ x: 4 + i * 90, y: 306, w: 82, h: 88, cls: 'tile', html: `<b class="pc">${k}</b><b class="tap">●</b>`, key: k.toLowerCase(), show: false }, () => hit(i)));
     a.tick(() => {
       const now = a.time();
       for (const n of list) {

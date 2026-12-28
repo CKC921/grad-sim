@@ -61,7 +61,6 @@ function rush(g) {
   if (s.sanity < 40) add('sleep', 1);
   const stuck = s.progress >= K.progressCap(g) - 1;
   if (s.progress > 80 || stuck) add('meeting', s.favor < C.oral.favor ? 2 : 0);
-  if (stuck && s.lit < 20) add('read', 1);
   while (plan.length < slots) plan.push('research');
   return plan;
 }
@@ -113,6 +112,7 @@ function byNeed(g) {
       if (g.stats.sanity >= 55 && g.stats.stress < 50) return ['cram'];
       return [g.stats.sanity < 25 && g.semester.grade >= 80 ? 'slack' : 'normal'];
     case 'mini': return ['skip'];
+    case 'act': return ['ok'];
     case 'prof': return ['accept'];
     case 'retain': return ['leave'];
     case 'caught': return ['rest'];
@@ -160,7 +160,7 @@ function playGame(opts, plan, choose, until) {
   while (!g.over) {
     if (++guard > 2000) throw new Error('遊戲沒有結束，種子 ' + opts.seed);
     if (g.pending) {
-      if (!['plan', 'winter', 'summer'].includes(g.pending.type) && g.pending.stage !== 'talk') windows[g.month] = (windows[g.month] || 0) + 1;
+      if (!['plan', 'winter', 'summer', 'act'].includes(g.pending.type) && g.pending.stage !== 'talk') windows[g.month] = (windows[g.month] || 0) + 1;
       if (g.pending.type === 'plan') K.decide(g, 'apply', { plan: fit(g, plan(g)) });
       else if (g.pending.type === 'occupy') K.decide(g, 'apply', { cells: sacrifice(g) });
       else if (g.pending.type === 'exam' || g.pending.type === 'training') K.decide(g, choose(g)[0], { cells: sacrifice(g) });
@@ -171,6 +171,8 @@ function playGame(opts, plan, choose, until) {
     if (until && until(g)) return g;
     // 選課後、執行行動前會停一下，所以每次前進前都能重排
     K.setPlan(g, fit(g, plan(g)));
+    if (plan.hand) K.setHand(g, K.handState(g) === 'ok' ? plan.hand(g) : null);
+    if (plan.meet && K.canMeetPeople(g)) { const who = plan.meet(g); if (who) K.meet(g, who); }
     K.advance(g);
   }
   const counts = [0].concat(Object.values(windows));
