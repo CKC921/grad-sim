@@ -1,60 +1,40 @@
-/* 新手教學和小百科的文字。每一步最多 25 個字（不算標點和空白），一次只教一件事。
+/* 正式開始前的教學，和「？」小百科的文字。
  * {大括號} 裡的數字由 tutorial.js 從 config.js 帶入，改平衡時不用改這裡。
  * pic 是示意圖：用空格隔開的圖案代號，畫法在 tutorial.js 的 pic()。 */
 Object.assign(globalThis.GS_TEXT, {
   guide: {
-    skip: '跳過教學', next: '下一步', ok: '知道了', start: '開始報到', veteran: '我玩過了',
-    // F1 開場的畢業地圖
-    map: {
-      title: '怎麼畢業', how: '每個月排 {slots} 格時間，挑一格親自動手。',
-      gates: ['定題目', '中段報告', '口試'], need: ['好感度 {favor}', '{credits} 學分'],
-      time: '第 {ontimeMonth} 個月前畢業算準時，最晚第 {maxMonth} 個月'
-    },
-    // F2 第一個月：照著點。id 是 tutorial.js 裡對應的動作
-    first: {
-      sanity: { title: '精神', text: '像電池，低了做什麼都變慢。睡覺會充電。', pic: 'battery:35 > sleep > battery:80' },
-      stress: { title: '壓力', text: '像壓力鍋，一直升會撐不住。休閒能降壓。', pic: 'pot:75 > leisure > pot:30' },
-      slots: { title: '生活配置', text: '每月 {slots} 格。先點格子，再選下面的行動。', pic: 'slot slot slot slot' },
-      slot: { title: '換一格試試', text: '點這一格。', pic: 'tap' },
-      action: { title: '選行動', text: '再點「睡覺」，把它放進去。', pic: 'sleep > slot' },
-      hand: { title: '親自上場', text: '點這裡，這格由你親自動手，做得好效果更多。', pic: 'hand = x{perfect}' },
-      auto: { title: '親自上場', text: '亮著的這格由你親自動手，做得好效果更多。', pic: 'hand = x{perfect}' },
-      go: { title: '過這個月', text: '按下去，試做一次簡單版的小動作。', pic: 'slot slot hand slot' }
-    },
-    // F2 第 2、3 個月，還有 F3 第一次遇到才教。pop 標亮主畫面的一塊，in 放在視窗裡面
-    hints: {
-      card: { title: '本月狀況', text: '每月一張，有箭頭的行動效果會改變。', up: '這個月「{action}」比較划算。', pic: 'card > up' },
-      combo: { title: '組合技', text: '{a}配{b}會觸發組合技，試試看。', pic: '{ida} + {idb} = bolt' },
-      people: { title: '身邊的人', text: '每月能找一個人，不佔格子。愛心多會幫你。', pic: 'senior mate family' },
-
-      stress: { title: '壓力超過 {stressAt}', text: '到 {stressMax} 會被迫休息。按「找人聊聊」降得最多。', pic: 'pot:80 > social > pot:40' },
-      sanity: { title: '精神低於 {sanityAt}', text: '效果都會變差，先排睡覺或花錢放鬆。', pic: 'battery:20 > sleep > battery:70' },
-      money: { title: '存款快用完', text: '排打工。開學時也可以借生活費，在學不用還。', pic: 'work > money' },
-      favor: { title: '好感度可能不夠', text: '口試要 {favor}。多排準備 meeting 才追得上。', pic: 'meeting > favor' },
-      late: { title: '進入碩三', text: '最晚第 {maxMonth} 個月畢業。照自己的步調走。', pic: 'cal:24 > cal:36' },
-      gateTopic: { title: '進度停在 {topic}', text: '要先定題目。這裡列出還缺什麼，打勾就是有了。', pic: 'progress > lock' },
-      gateMid: { title: '進度停在 {midway}', text: '要先中段報告。這裡列出還缺什麼。', pic: 'progress > lock' },
-      angelSkill: { title: '天使：自主', text: '每月讀論文加做研究滿 {self} 格就 +1，沒有就 −1。', pic: 'angel read research > up' },
-      demonSkill: { title: '魔鬼：抗壓性', text: '每月 +{tough}，準備 meeting 再 +1，會越來越耐壓。', pic: 'demon meeting > up' },
-
-      semester: { text: '修課整學期固定佔格子，看每個選項還剩幾格。', pic: 'credits = slot' },
-      professor: { text: '天使壓力小；魔鬼要求高，能力長得快。', pic: 'angel demon' },
-      exam: { text: '越用功成績越好，精神和壓力的代價也越大。', pic: 'grade battery:40' },
-      occupy: { text: '有事佔走時間，選一格讓出來。', pic: 'slot > no' },
-      mini: { text: '先看示範，可以試玩，試玩不算分。', pic: 'hand > grade' },
-      retry: { text: '再挑戰每次扣精神 {retry}，取最好的評價。', pic: 'battery:60 > battery:50' },
-      event: { text: '每個選項都有得有失，看圖示和箭頭再選。', pic: 'up + down' },
-      call: { text: '可以不接。沒接熟人的電話，人際會少一點。', pic: 'social > down' },
-      holiday: { text: '放假不用上課。選一個重點，整個假期有效。', pic: 'cal:6 = leisure' },
-      gate: { title: '畢業關卡', text: '過了這關，進度才能繼續往上。', pic: 'lock > progress' },
-      training: { text: '暑假帶學弟妹，每月會佔掉一格。', pic: 'social = slot' },
-      help: { text: '找人聊聊一定有用，不會被扣分。', pic: 'social > pot:30' },
-      jobs: { text: '能力、GPA 和人際決定你拿到幾個 offer。', pic: 'lit exp insight > work' }
+    practice: '教學（練習用，不會影響正式遊戲）', skip: '跳過全部', next: '下一步', back: '上一步',
+    ask: { title: '要先看教學嗎？', text: '10 個重點，可以動手試，隨時能跳過。', again: '你看過了，可以直接開始。', learn: '看教學（約 2 分鐘）', direct: '直接開始' },
+    end: { title: '教學完成，正式開始', text: '練習的內容都不會留下來。接下來選角色和家庭背景，從第 1 個月全新開始。', go: '選角色' },
+    gates: ['定題目', '中段報告', '口試'], need: ['好感度 {favor}', '{credits} 學分'],
+    steps: {
+      goal: { title: '目標：通過三道關卡', text: '論文進度到 {topic}、{midway}、{progress} 各有一關，口試還要好感度和學分。第 {ontimeMonth} 個月前畢業算準時，最晚第 {maxMonth} 個月。' },
+      screen: {
+        title: '主畫面在看什麼', text: '左邊一直看得到這幾個數字。點點看，它們各代表什麼。',
+        pics: ['battery:35 > sleep > battery:80', 'pot:75 > leisure > pot:30', 'meeting > favor', 'work > money'],
+        each: ['像電池，低於 {lowFrom} 做什麼都變慢。睡覺會充電。', '像壓力鍋，超過 {stressAt} 要小心，到 {stressMax} 會停下來休養。', '教授對你的印象。準備 meeting 會增加，口試要 {favor}。', '每月自動收支。不夠時排打工，或開學時借學貸。']
+      },
+      plan: { title: '生活配置：一個月 {slots} 格', text: '每個月決定時間怎麼用。先點一格，再選行動，把 {slots} 格排滿。', todo: '排滿之後，這裡會算出整個月的變化。' },
+      month: { title: '過一個月', text: '剛才排的配置，按下去就會過完一個月。看看數字怎麼變。', before: '這是月初的狀況。', go: '過這個月', more: '再過一個月', after: '不管排什麼，壓力每個月都會自己 {n}，所以要留時間休息。' },
+      card: { title: '本月狀況和組合技', text: '每月一張狀況卡，會改變某些行動的效果。某些行動排在一起，會觸發組合技。', todo: '這個月讀論文比較划算。把剩下兩格排成「讀論文」和「做研究」試試。', none: '這樣排沒有組合技，換一格試試。' },
+      course: {
+        title: '修課和考試', text: '畢業要 {credits} 學分，一門 3 學分。修課整學期佔格子，考試那個月佔更多。', pick: '修幾門？', exam: '考試怎麼準備？', usual: '平常的月份', busy: '期中、期末考的月份', same: '照平常的程度',
+        each: ['分數最高，精神也掉最多。', '分數看平常的精神和壓力。', '省力氣，但低於 60 分會被當。']
+      },
+      prof: {
+        title: '找教授：天使和魔鬼', text: '門後是誰要看運氣，兩種都能畢業。不同領域找教授的時間不一樣。',
+        angel: ['每月壓力比較小，能力長得慢', '沒準備 meeting，扣得比較少', '「自主」：每月讀論文加做研究滿 {self} 格就會累積，研究越來越快'],
+        demon: ['每月壓力比較大，能力長得快', '沒準備 meeting，扣得比較多', '「抗壓性」：每月都會累積，壓力越來越少，求職也加分'],
+        fields: ['理工、醫藥生農：開學前就要找好', '商管法政：第 {bizFrom} 到 {bizTo} 個月', '人文社會：第 {humFrom} 到 {humTo} 個月']
+      },
+      stuck: { title: '進度停住的時候', text: '進度到 {topic} 就停了，不是做得不夠，是要先過關。右上角的「畢業關卡」會列出還缺什麼。', find: '現在是第 4 個月。點點看，缺的是哪一項？', progress: '進度 {topic}', prof: '有指導教授', month: '第 {topicMonth} 個月起', have: '這一項已經有了，再看看別的。', lack: '就是這一項。時間還沒到，先讀論文、睡覺，把能力和精神準備好。' },
+      mini: { title: '小遊戲', text: '有些月份會出現，玩得好有小獎勵，跳過也不會扣分。沒拿到完美可以重來 {retryMax} 次，每次扣精神 {retry}。', game: 'C8', play: '玩一次簡單版', again: '再玩一次', back: '回教學', done: '這次的評價：{grade}。完美和不錯有獎勵，其他沒有獎懲。' },
+      people: { title: '身邊的人和求助', text: '每個月可以找一個人，不佔格子，愛心多了會幫你。壓力太高時，壓力旁邊會出現「找人聊聊」。', todo: '找一個人，再按「找人聊聊」試試。', talk: '找人聊聊', met: '愛心多了半顆。滿 {helpAt} 顆，每學期會幫你一次。', helped: '壓力降了很多。求助一定有用，也不會影響畢業。' }
     },
 
     // F4 小百科
     wiki: {
-      title: '小百科', set: '設定', replay: '重看帶路', reset: '重新開始教學', resetDone: '下次遇到會再教一次', other: '換一款', back: '回到遊戲', prev: '上一頁', nextPage: '下一頁',
+      title: '小百科', set: '設定', replay: '想重看教學，可以從開頭畫面的「教學」進去。', other: '換一款', back: '回到遊戲', prev: '上一頁', nextPage: '下一頁',
       tabs: [
         { id: 'goal', name: '目標', pages: [
           { title: '三道關卡', pic: 'map', lines: ['進度滿 {topic} 定題目，滿 {midway} 中段報告，滿 {progress} 口試。', '沒過關以前，進度會停在那個數字。'] },
@@ -62,9 +42,8 @@ Object.assign(globalThis.GS_TEXT, {
           { title: '時間', pic: 'cal:24 > cal:36', lines: ['第 {ontimeMonth} 個月前畢業算準時。', '最晚第 {maxMonth} 個月。延畢也是畢業。'] }
         ] },
         { id: 'month', name: '每月流程', pages: [
-          { title: '一個月怎麼過', pic: 'slot slot hand slot', lines: ['排 {slots} 格，挑一格親自上場，再按「過這個月」。', '親自上場花精神 {hand}，睡覺和休閒不用。'] },
-          { title: '親自上場的評價', pic: 'hand = x{perfect}', lines: ['不錯 ×{good}，完美 ×{perfect}，沒做好也有 ×1。', '不想玩就按「這個月自動」。'] },
-          { title: '本月狀況', pic: 'card > up', lines: ['第 {cardFrom} 個月起，每月一張。', '受影響的行動會標出倍率。'] },
+          { title: '一個月怎麼過', pic: 'read research meeting sleep', lines: ['把 {slots} 格時間排滿，再按「過這個月」。', '按之前，可以先看「這個月全部加起來」。'] },
+          { title: '本月狀況', pic: 'card > up', lines: ['第 {cardFrom} 個月起，每月一張，同一場不會重複。', '受影響的行動會標出倍率。'] },
           { title: '組合技', pic: 'read + research = bolt', lines: ['第 {comboFrom} 個月起，某些排法會觸發招式。', '每月最多 {comboMax} 種，找到的會收進圖鑑。'] },
           { title: '修課和考試', pic: 'credits = slot', lines: ['修課整學期固定佔格子，第 {midterm}、{final} 個月考試。', '翹課會扣成績，GPA 影響求職。'] }
         ] },

@@ -1,4 +1,4 @@
-/* 學期任務送的擺飾。完成任務才會拿到，送哪一個在選任務時就看得到，沒有抽獎，也不影響數值。
+/* 研究室擺飾。通過定題目、中段報告、口試時各自動拿到一個還沒有的，不用選，也不影響數值。
  * 收集到的存在這台裝置，會擺在研究室場景的小層架上，圖鑑可以看全部。
  * LIST 每一項：[名稱, 一句話, 40×40 的圖]。底部對齊 y=38，看起來像放在架子上。 */
 globalThis.GS_DECOR = (function () {
@@ -43,10 +43,13 @@ globalThis.GS_DECOR = (function () {
   }
   const pic = (id) => `<svg class="decor" viewBox="0 0 40 40" aria-hidden="true">${LIST[id][2]}</svg>`;
   const shelf = () => own.slice(-SHELF).map(pic).join('');
-  // 這學期三個任務各送哪一個：從還沒有的裡面依序拿。全部收集完就沒有東西可以送
-  function gifts(n, seed) {
+  // 過一道關卡送一個還沒有的，由種子決定是哪一個。全部收集完就沒有東西可以送
+  function earn(seed) {
     const left = ids.filter((id) => !own.includes(id));
-    return Array.from({ length: Math.min(n, left.length) }, (_, i) => left[(seed + i) % left.length]);
+    if (!left.length) return null;
+    const id = left[seed % left.length];
+    add(id);
+    return id;
   }
-  return { LIST, ids, own: () => own.slice(), add, pic, shelf, gifts };
+  return { LIST, ids, own: () => own.slice(), add, pic, shelf, earn };
 })();

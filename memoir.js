@@ -56,7 +56,8 @@ globalThis.GS_MEMOIR = (function () {
     // 結束時存款真的回來了，才能說「過來了」
     if (poor.money < 10000 && poor.month) add('poor', 'money', { m: poor.month, a: num(poor.money) }, broke ? 'debt' : g.stats.money >= 10000 ? 'over' : ['shop', 'expired'].includes(g.ending) ? 'plain' : 'still');
     if (g.passed.topic) add('topic', 'grade', { m: g.passed.topic });
-    if (g.acts.best >= 3) add('streak', 'hand', { n: g.acts.best });
+    const perfect = g.mini.played.filter((x) => x.grade === 'perfect').length;
+    if (perfect >= 2) add('perfect', 'grade', { n: perfect });
     if (cells.read) add('read', 'read', { n: cells.read });
     if (cells.meeting) add('meeting', 'meeting', { n: cells.meeting });
 

@@ -13,7 +13,6 @@
   const MINI = globalThis.GS_MINI;
   const MTEXT = globalThis.GS_MINI_TEXT;
   const ALBUM = globalThis.GS_ALBUM;
-  const ACTS = globalThis.GS_ACTS;
   const SHOW = globalThis.GS_SHOW;
   const DECOR = globalThis.GS_DECOR;
   const { icon, hearts, battery, pot } = globalThis.GS_ICONS;
@@ -40,7 +39,7 @@
   let shown = null; // 畫面上目前的數值，動畫從這裡開始
   let loggedCount = 0;
   let sceneKey = '';
-  let modal = null; // null 或視窗種類，'guide' 是新手引導
+  let modal = null; // null 或視窗種類，'replay' 是過月動畫
   let modalKeys = null; // 目前視窗的鍵盤處理
 
   // 前進方式：step 逐月確認、auto 自動前進。記住玩家上次的選擇，存不了就用預設
@@ -73,12 +72,14 @@
     if (older && now.length) MINI.store.set(MINIS_KEY, [now].concat(loadMinis()).slice(0, C.mini.recent));
   }
 
-  // 小動作也一樣，記最近幾場
-  const ACTS_KEY = 'grad-sim-acts-recent';
-  const loadActs = () => { const x = MINI.store.get(ACTS_KEY, []); return Array.isArray(x) ? x.filter(Array.isArray).slice(0, C.acts.recent) : []; };
-  let oldActs = []; // 這一局之前的紀錄
-  function saveActs() {
-    if (older) MINI.store.set(ACTS_KEY, [[...new Set(game.acts.played.map((x) => x.id))]].concat(oldActs).slice(0, C.acts.recent));
+  // 本月狀況也記最近兩場，下一場先抽沒出現過的
+  const CARDS_KEY = 'grad-sim-cards-recent';
+  const loadCards = () => { const x = MINI.store.get(CARDS_KEY, []); return Array.isArray(x) ? x.filter(Array.isArray).slice(0, C.cards.recent) : []; };
+  let oldCards = []; // 這一局之前的紀錄
+  const cardsSeen = () => game.log.filter((e) => e.kind === 'month' && e.card).map((e) => e.card);
+  function saveCards() {
+    const now = cardsSeen();
+    if (older && now.length) MINI.store.set(CARDS_KEY, [now].concat(oldCards).slice(0, C.cards.recent));
   }
 
   /* ---------------- 格式 ---------------- */
@@ -128,12 +129,13 @@
         <p class="kind">指導教授：已讀，尚未回覆</p>
       </div>
       <div class="view-pick" role="group" aria-label="${T.view.ask}"><span>${T.view.ask}</span>${viewButtons()}</div>
-      <div class="title-foot"><button class="btn primary big" id="enter">報到</button><button class="btn big" id="practice">${MTEXT.room.title}</button><button class="btn big" id="album">${MTEXT.album.title}</button></div>
+      <div class="title-foot"><button class="btn primary big" id="enter">報到</button><button class="btn big" id="learn">教學</button><button class="btn big" id="practice">${MTEXT.room.title}</button><button class="btn big" id="album">${MTEXT.album.title}</button></div>
       <p class="version">${C.version}</p>`;
     wireView($('title-screen'));
     $('practice').onclick = () => showPractice();
     $('album').onclick = () => { show('practice-screen'); ALBUM.start($('practice-screen'), showTitle); };
-    $('enter').onclick = () => (GUIDE.wants('map') ? GUIDE.map(showOpening) : showOpening());
+    $('enter').onclick = () => GUIDE.ask(showOpening);
+    $('learn').onclick = () => GUIDE.start(showOpening, showTitle);
   }
 
   function showPractice(o) {
@@ -162,11 +164,10 @@
     origin = o;
     player = { name: o.name, mode: o.mode };
     older = o.game || o.seed !== undefined ? null : loadRecent();
-    oldActs = older ? loadActs() : [];
-    choice = { month: 0 };
+    oldCards = older ? loadCards() : [];
     staged = null;
     passed = '';
-    game = o.game || K.createGame({ recentActs: oldActs, recent: recentMap(older || []), recentMinis: older ? loadMinis() : [], background: o.background, living: o.living, field: o.field, seed: o.seed, prof: o.prof, gender: o.gender });
+    game = o.game || K.createGame({ recentCards: oldCards, recent: recentMap(older || []), recentMinis: older ? loadMinis() : [], background: o.background, living: o.living, field: o.field, seed: o.seed, prof: o.prof, gender: o.gender });
     K.setMinis(game, !MINI.settings.off);
     closePop();
     setText();
@@ -213,12 +214,12 @@
   function openMenu() {
     if (modal || !game || game.over) return;
     openModal('menu', '', (e) => { if (e.key === 'Escape') $('ok').click(); });
-    const end = GUIDE.wiki($('modal').querySelector('.box'), { field: game.field, set: settingsHtml(), wire: wireSettings, onClose: () => { end(); resume(); }, onReplay: () => { end(); closeModal(); replayGuide(); } });
+    const end = GUIDE.wiki($('modal').querySelector('.box'), { field: game.field, set: settingsHtml(), wire: wireSettings, onClose: () => { end(); resume(); } });
   }
   const settingsHtml = () => `<div class="pick-row"><b>${T.view.title}</b><div class="view-pick">${viewButtons()}</div></div>
       <div class="pick-row"><b>${MTEXT.menu.title}</b><div class="view-pick">${pair('off', false, 'on')}${pair('off', true, 'off')}</div></div>
       <div class="pick-row"><b></b><div class="view-pick">${pair('slow', false, 'normal')}${pair('slow', true, 'slow')}</div></div>
-      <div class="pick-row"><b>小動作</b><div class="view-pick">${[false, true].map((v) => `<button class="btn" data-pick data-auto="${v}" aria-pressed="${ACTS.settings.auto === v}">${v ? '全部自動' : '親自上場'}</button>`).join('')}</div></div>`;
+`;
   function wireSettings() {
     wireView($('modal'));
     const list = $('modal').querySelectorAll('[data-mini]');
@@ -229,21 +230,6 @@
         list.forEach((x) => x.setAttribute('aria-pressed', String(String(MINI.settings[x.dataset.mini]) === x.dataset.on)));
       };
     });
-    $('modal').querySelectorAll('[data-auto]').forEach((b) => {
-      b.onclick = () => {
-        ACTS.set('auto', b.dataset.auto === 'true');
-        choice = { month: 0 };
-        $('modal').querySelectorAll('[data-auto]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      };
-    });
-  }
-
-  // 重看教學：只有說明，不會動到目前的配置
-  function replayGuide() {
-    if (modal || !game || game.over) return;
-    openModal('guide', '');
-    $('modal').hidden = true;
-    GUIDE.again(resume);
   }
 
   /* ---------------- 時間 ---------------- */
@@ -300,7 +286,7 @@
     if (modal || !game || game.over) return;
     if (game.pending && !planAsked()) openChoice();
     else if (!blocked()) {
-      do { K.setHand(game, null); passMonth(); } while (!game.pending && !game.over); // 快轉的月份都自動過
+      do passMonth(); while (!game.pending && !game.over);
       staged = game.replay;
       afterStep();
     }
@@ -309,21 +295,24 @@
   // 每次前進或做完抉擇之後，決定接下來要做什麼
   const heard = { log: 0 };
   function tellNews() {
-    const news = game.log.slice(heard.log).filter((e) => (e.kind === 'people' && e.id.startsWith('help_')) || (e.kind === 'note' && String(e.id).startsWith('up_')) || e.kind === 'quest');
+    const news = game.log.slice(heard.log).filter((e) => (e.kind === 'people' && e.id.startsWith('help_')) || (e.kind === 'note' && String(e.id).startsWith('up_')));
     heard.log = game.log.length;
-    const gift = news.some((e) => e.kind === 'quest') && game.quest ? game.quest.gift : null;
-    if (gift && !origin.demo) DECOR.add(gift);
     $('toast').hidden = !news.length;
     if (!news.length || game.over) { $('toast').hidden = true; return; }
-    $('toast').innerHTML = news.slice(0, 2).map((e) => (e.kind === 'quest' ? `<div class="unbox">${gift ? DECOR.pic(gift) : icon('goal')}<p><b>${fill(T.questUi.done, { name: T.quests[e.id][0] })}</b><br>${gift ? fill(T.questUi.open, { name: DECOR.LIST[gift][0] }) + DECOR.LIST[gift][1] : ''}</p></div>` : e.kind === 'note' ? `<div class="up">${SCENES.professorPic(game.prof.type)}<p>${T.notes[e.id]}</p></div>`
+    $('toast').innerHTML = news.slice(0, 2).map((e) => (e.kind === 'note' ? `<div class="up">${SCENES.professorPic(game.prof.type)}<p>${T.notes[e.id]}</p></div>`
       : `<div>${crewPic(e.who, 'good')}<p><b>${T.crew[e.who].help}</b><br>${fill(T.crew[e.who].helpNote, { title: e.data ? EVENTS[e.data.event].title : '' })}</p></div>`)).join('');
     SOUND.play(news.some((e) => e.kind !== 'people') ? 'mini-perfect' : 'good');
     clearTimeout(heard.timer);
     heard.timer = setTimeout(() => { $('toast').hidden = true; }, 5000);
   }
 
+  // 通過關卡就多一個擺飾，不用選，也不另外跳視窗
+  function decorate(where) {
+    const id = origin.demo ? null : DECOR.earn(game.seed + game.month);
+    if (id && where) where.insertAdjacentHTML('beforeend', `<div class="got">${DECOR.pic(id)}<span>${fill(T.decor.got, { name: DECOR.LIST[id][0] })}</span></div>`);
+  }
+
   function afterStep() {
-    if (game.pending && game.pending.type === 'act') return openAct(game.pending);
     if (game.replay && game.replay !== staged) { // 這個月剛過完，先演一遍再更新畫面
       staged = game.replay;
       if (canStage()) return playMonth(game.replay, afterStep);
@@ -331,6 +320,7 @@
     if (game.slowDown && speed !== 1) setSpeed(1);
     saveRecent();
     saveMinis();
+    saveCards();
     render(true);
     tellNews();
     if (game.month === C.time.ontimeMonth + 1 && !game.running && !game.pending && !game.over) SOUND.cue('overtime');
@@ -338,86 +328,12 @@
       clearTimeout(timer);
       setTimeout(() => (K.canApply(game) && passed !== 'oral' ? (passed = 'oral', game.mini.played.some((x) => x.id === 'C4' && x.month === game.month) || !MINI.settings.off ? SHOW.party($('stage'), showEnding) : SHOW.boss($('stage'), 'oral', game.prof.type, () => SHOW.party($('stage'), showEnding))) : showEnding()), 700); // 留一點時間看最後的數值變化
     } else if (game.pending && !planAsked()) openChoice();
-    else coach();
+    else schedule();
   }
 
-  /* ---------------- 新手教學：停下來等玩家時才出現 ---------------- */
-  let touched = false; // 第一個月照著點時，有沒有真的點過格子
-  function coach() {
-    if (modal || game.over || GUIDE.isOff()) return schedule();
-    const done = () => { if (modal === 'guide') modal = null; if (!game.pending || planAsked()) { renderPlan(); schedule(); } };
-    if (GUIDE.wants('first') && K.handState(game) === 'ok') {
-      if (mode === 'auto') setMode('step');
-      const cells = cellsNow();
-      const slot = Math.max(0, cells[at] && cells[at] !== 'course' && cells[at] !== 'sleep' ? at : cells.findIndex((a) => a !== 'course' && a !== 'sleep'));
-      const hands = cells.map((a, i) => i).filter((i) => i !== slot && K.canHand(cells[i]) && !(game.hand && game.hand.i === i));
-      touched = false;
-      const from = game.month;
-      clearTimeout(timer);
-      return GUIDE.first({
-        slot, action: 'sleep', hand: hands.length ? hands[0] : null, touched: () => touched, at: () => at,
-        cell: (i) => cellsNow()[i], handNow: () => (game.hand ? game.hand.i : null), left: () => game.month !== from || !!game.pending && !planAsked() || !!modal
-      }, done);
-    }
-    const list = GUIDE.pending(game);
-    if (!list.length) return schedule();
-    modal = 'guide';
-    clearTimeout(timer);
-    renderPlan();
-    GUIDE.run(list, done);
-  }
-
-  /* ---------------- 親自上場 ---------------- */
-  let choice = { month: 0 }; // 這個月選了哪一格 { month, i }，i 是 null 代表這個月自動
+  /* ---------------- 過月動畫 ---------------- */
   let staged = null; // 已經演過的月份
   let passed = ''; // 已經登場過的關卡
-  // 沒有特別選的時候，先幫忙選一格
-  function syncHand(cells) {
-    const month = K.actingMonth(game);
-    if (K.handState(game) !== 'ok' || game.over) { game.hand = null; return; }
-    if (choice.month !== month) {
-      const auto = ACTS.settings.auto || mode === 'auto' || ($('play-screen').dataset.hand === 'off');
-      const ok = cells.map((a, i) => i).filter((i) => K.canHand(cells[i]));
-      choice = { month, i: auto || !ok.length ? null : K.suggestHand(game, cells), auto, mine: false };
-    }
-    if (choice.i !== null && !K.canHand(cells[choice.i])) { // 那一格改成修課或空著，換下一格
-      const next = cells.findIndex((a) => K.canHand(a));
-      if (next < 0) { game.hand = null; return; }
-      choice.i = next;
-    }
-    K.setHand(game, choice.i);
-  }
-  function pickHand(i) {
-    if (!canEdit()) return;
-    choice = { month: K.actingMonth(game), i: choice.i === i ? null : i, mine: true };
-    edited();
-  }
-  function handsHtml(cells, edit) {
-    const state = K.handState(game);
-    if (state === 'rest') return '';
-    if (state === 'mini') return `<div class="hands"><p>${icon('goal')}${T.hand.mini}</p></div>`;
-    return `<div class="hands">${cells.map((a, i) => {
-      const on = game.hand && game.hand.i === i;
-      return `<button data-hand="${i}" data-f="h${i}" aria-pressed="${!!on}" aria-label="第 ${i + 1} 格${T.hand.on}" ${edit && K.canHand(a) ? '' : 'disabled'}>${on ? (C.acts.free.includes(a) ? '上場中' : `上場中 ${T.hand.cost}`) : T.hand.on}</button>`;
-    }).join('')}</div>`;
-  }
-
-  function openAct(p) {
-    openModal('act-box', '');
-    const s = game.stats;
-    ACTS.play($('modal').querySelector('.box'), {
-      id: p.id, seed: p.seed, v: p.v, level: p.level, field: game.field, streak: game.acts.streak, simple: GUIDE.once('act'),
-      tired: s.sanity < C.sanityRate[0].min, tense: s.stress > C.stress.warn, prof: !!game.prof,
-      onDone(grade) {
-        if (game.pending !== p) return;
-        K.decide(game, grade);
-        saveActs();
-        closeModal();
-        afterStep();
-      }
-    });
-  }
-
   // 過月動畫：每格亮一下、數字飛到指標，最後喊出組合技。全部 2 秒內，點一下就跳到結果
   const canStage = () => mode === 'step' && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden && !game.resting && (!VIEW.isMobile() || $('play-screen').dataset.tab === 'plan');
   function flyTarget(k) {
@@ -664,16 +580,12 @@
     if (!of('month').ok) return fill(t.wait, { m: of('month').need, n: of('month').left, gate: T.gates[g.id] });
     return g.id === 'oral' ? t.oral : fill(t.ready, { gate: T.gates[g.id] });
   }
-  const questChip = () => {
-    const q = K.questState(game);
-    return q ? `<small class="quest${q.done ? ' done' : ''}">${T.questUi.row}：${q.done ? T.quests[q.id][0] + ' ✓' : fill(T.questUi.chip, { name: T.quests[q.id][0], a: q.n, b: q.need })}</small>` : '';
-  };
   function renderGoal() {
-    $('goal').innerHTML = `${icon('goal')}<b>目標</b><span>${goalText()}</span>${questChip()}`;
+    $('goal').innerHTML = `${icon('goal')}<b>目標</b><span>${goalText()}</span>`;
   }
 
   /* ---------------- 手機版：上方狀態列、三個分頁、下方按鈕 ---------------- */
-  const TABS = { plan: '配置', status: '狀態', log: '紀錄' };
+  const TABS = { plan: '生活配置', status: '我的狀態', log: '碩班紀錄' };
   function showTab(id) {
     $('play-screen').dataset.tab = id;
     $('m-tabs').innerHTML = Object.keys(TABS).map((k) => `<button data-tab="${k}" aria-pressed="${k === id}">${TABS[k]}</button>`).join('');
@@ -697,8 +609,8 @@
     };
     $('m-bar').innerHTML = `<p><b>${game.resting ? '休養中' : ['碩一', '碩二', '碩三'][K.yearOf(m)]}　第 ${m} 個月</b>（${calendar(m)} 月）${vacation(m)}</p>
       <button class="btn" id="m-help" aria-label="選單">？</button>
-      <div class="m-stats">${cell('sanity', '精神')}${cell('stress', '壓力')}${cell('favor', '好感')}${cell('money', '存款')}</div>
-      <p class="m-goal">${icon('goal')}${goalText()}${questChip()}</p>`;
+      <div class="m-stats">${cell('sanity', '精神')}${cell('stress', '壓力')}${cell('favor', '好感度')}${cell('money', '存款')}</div>
+      <p class="m-goal">${icon('goal')}${goalText()}</p>`;
     $('m-help').onclick = openMenu;
   }
   // 下方按鈕跟配置卡上的是同一個
@@ -792,14 +704,14 @@
     return s.sanity >= 60 && s.stress < C.stress.hint ? 'good' : 'plain';
   }
   function renderStudent() {
+    const row = (name, text) => `<dt>${name}</dt><dd>${text}</dd>`;
     $('student').innerHTML = `
-      <button class="photo" data-pop="me" aria-label="我的資料">${SCENES.avatar(moodNow(), game.gender)}</button>
-      <div><b>${esc(player.name)}</b>
-        <button data-info="gpa" id="gpa">${icon('grade')}<span>GPA</span><b>${gpaText(K.gpaOf(game))}</b></button>
-        <button data-info="credits">${icon('credits')}<span>學分</span><b>${game.credits}/${C.course.credits}</b></button></div>`;
-    $('student').querySelector('.photo').onclick = (e) => pop(meHtml, e.currentTarget);
+      <div class="photo">${SCENES.avatar(moodNow(), game.gender)}</div>
+      <dl>${row('姓名', esc(player.name))}${row('領域', T.fields[game.field].name)}${row('背景', T.backgrounds[game.background].name)}${row('居住', T.livings[game.living].name)}
+        ${row('學分', `${game.credits}/${C.course.credits}${game.semester ? `，修 ${game.semester.courses} 門` : ''}`)}
+        <dd class="wide"><span>歷年 GPA</span>${gpaText(K.gpaOf(game))}<button class="btn small" id="gpa" data-pop="gpa">各學期</button></dd></dl>`;
+    $('gpa').onclick = (e) => pop(() => `<h2 class="c-grade">${icon('grade')}各學期成績</h2>${gpaHtml()}`, e.currentTarget);
   }
-  const meHtml = () => `<h2>${esc(player.name)}</h2><dl class="info"><dt>領域</dt><dd>${T.fields[game.field].name}</dd><dt>背景</dt><dd>${T.backgrounds[game.background].name}</dd><dt>居住</dt><dd>${T.livings[game.living].name}</dd>${game.semester ? `<dt>修課</dt><dd>${game.semester.courses} 門</dd>` : ''}</dl>`;
 
   const gpaText = (n) => (n === null || n === undefined ? '—' : n.toFixed(2));
   // 各學期的成績
@@ -829,7 +741,7 @@
       f.innerHTML = icon(done ? 'ok' : now && g.list.every((x) => x.ok) ? 'open' : 'lock');
     });
     const cond = (x) => `<li class="${x.ok ? 'ok' : ''}">${icon(x.ok ? 'ok' : 'no')}${condText(x)}</li>`;
-    const later = g.id === 'oral' ? '' : `<p>${T.gates.oral}還要 <span class="c-favor">${icon('favor')}${C.oral.favor}</span> <span class="c-lit">${icon('credits')}${C.course.credits}</span></p>`;
+    const later = g.id === 'oral' ? '' : `<p>${T.gates.oral}還要<span class="c-favor">好感度 ${C.oral.favor}</span>、<span class="c-lit">${C.course.credits} 學分</span></p>`;
     box.querySelector('.gate').innerHTML = `<b>${T.gates[g.id]}</b><ul>${g.list.map(cond).join('')}</ul>${later}`;
   }
 
@@ -914,7 +826,7 @@
   /* ---------------- 生活配置：直接在主畫面改，改了就算數 ---------------- */
   const skipsNow = () => (game.skips && game.skips.month === K.actingMonth(game) ? Object.assign({}, game.skips.cells) : {});
   // 有別的抉擇在等、或正在休養時不能改
-  const canEdit = () => K.canEditPlan(game) && (!modal || modal === 'guide');
+  const canEdit = () => K.canEditPlan(game) && !modal;
 
   const unusable = (id) => (id === 'treat' && !!game.broke) || K.locked(game, id);
 
@@ -938,7 +850,6 @@
   }
   function pickSlot(i) {
     if (!canEdit()) return;
-    touched = true;
     at = i;
     onCourse = game.plan[i] === 'course';
     const skips = skipsNow();
@@ -996,7 +907,6 @@
     if (at >= cells.length || (cells.includes(null) && cells[at])) at = Math.max(0, cells.indexOf(null));
     if (!edit) onCourse = false;
     leaveCourse();
-    syncHand(cells);
     const off = game.resting && !game.over; // 休養中不看配置，空著的格子回來後再補
     const card_ = game.resting || game.over ? null : K.cardId(game, K.actingMonth(game));
     const combos = !off && cells.every(Boolean) ? K.combosOf(game, cells) : [];
@@ -1011,22 +921,19 @@
         const note = !a ? '<em>待安排</em>' : skips[i] ? '<em>翹課，再點取消</em>' : '';
         return `<button class="slot${!a || skips[i] ? ' bad' : a === 'course' ? ' locked' : ''}" data-f="s${i}" data-i="${i}" data-a="${skips[i] || a || ''}" aria-pressed="${edit && i === at}" ${edit ? '' : 'disabled'}>${a ? icon(a) + T.actions[a].name : '空著'}${note}</button>`;
       }).join('')}</div>
-      ${handsHtml(cells, edit)}
-      <div class="line"><p class="${warn ? 'warn' : ''}">${line}</p><span><button data-info="papers">${icon('papers')}存量 ${game.papers}</button>${autoText(cells)}</span></div>
+      <div class="line"><p class="${warn ? 'warn' : ''}">${line}</p><span><button data-info="papers">${icon('papers')}讀過待用的論文 ${game.papers} 篇</button>${autoText(cells)}</span></div>
       <div class="acts">${K.FREE.map((id, i) => {
         const stuck = full && id === 'research';
         return `<div class="act-box"><button class="act${stuck ? ' stuck' : ''}" data-f="a${i}" data-id="${id}" ${!edit || unusable(id) ? 'disabled' : ''}>${icon(id, 'big')}<b><i>${i + 1} </i>${T.actions[id].name}</b><div class="fx">${K.locked(game, id) ? `<span class="plain">${T.profs.locked}</span>` : stuck ? `<span class="warn">${icon('lock')}${T.gates.pass}</span>` : fx(K.nextCell(game, others.filter(Boolean), id), true)}</div></button><button class="tip-dot" data-act="${id}" data-pop="act-${id}" aria-label="${T.actions[id].name}的說明">i</button>${card_ ? SHOW.mark(card_, id) : ''}</div>`;
       }).join('')}
         <button class="btn primary" id="go" data-f="go" ${K.goOff(game) ? 'disabled' : ''}>${label}</button></div>
-      <div class="forecast"><span>${game.resting ? '好好休息，其他的之後再說' : '這個月全部加起來'}</span><div class="fx">${game.resting ? '' : fx(K.forecast(game, cells), true)}</div>${game.resting ? '' : '<button class="btn small" id="explain">明細</button>'}${game.resting || K.handState(game) !== 'ok' ? '' : `<button class="btn small" id="auto-month" data-f="auto" aria-pressed="${choice.i === null}" ${edit ? '' : 'disabled'}>${T.hand.auto}</button>`}</div>`;
+      <div class="forecast"><span>${game.resting ? '好好休息，其他的之後再說' : '這個月全部加起來'}</span><div class="fx">${game.resting ? '' : fx(K.forecast(game, cells))}</div>${game.resting ? '' : '<button class="btn small" id="explain">明細</button>'}</div>`;
     $('plan').querySelectorAll('.tip-dot').forEach((b) => {
       const id = b.dataset.act;
       b.onclick = () => pop(() => `<h2>${icon(id)}${T.actions[id].name}</h2><p>${T.actions[id].note}</p><p>${T.actions[id].more}</p><div class="fx">${fx(K.nextCell(game, others.filter(Boolean), id))}</div>`, b);
     });
     if ($('explain')) $('explain').onclick = (e) => pop(explainHtml, e.currentTarget);
     $('plan').querySelectorAll('.slot').forEach((b) => { b.onclick = () => pickSlot(+b.dataset.i); });
-    $('plan').querySelectorAll('[data-hand]').forEach((b) => { b.onclick = () => pickHand(+b.dataset.hand); });
-    if ($('auto-month')) $('auto-month').onclick = () => pickHand(choice.i === null ? Math.max(0, cells.findIndex((a) => K.canHand(a))) : choice.i);
     $('plan').querySelectorAll('.act').forEach((b) => { b.onclick = () => assign(b.dataset.id); });
     $('go').onclick = () => {
       if (mode === 'auto' && !confirm && !game.pending) setPlaying(!playing);
@@ -1165,17 +1072,23 @@
     for (let i = 1; i <= game.limit;) {
       const s = K.seasonOf(i);
       const n = Math.min(s.end, game.limit) - i + 1;
-      terms += `<span class="${s.id}" style="flex:${n}">${s.id === 'term' ? T.terms[i].replace(/^.*下$/, '下') : T.seasons[s.id][0]}</span>`;
+      terms += `<span class="${s.id}" style="flex:${n}">${s.id === 'term' ? T.terms[i] || T.terms[s.start] : T.seasons[s.id]}</span>`;
       i += n;
     }
     $('pad-terms').innerHTML = terms;
     const at = (m) => ((m - 0.5) / game.limit) * 100;
     const gate = (id) => [game.passed[id] || K.gateFrom(game, id), T.gates[id], game.passed[id]];
     const notes = [...(game.prof || !game.month ? [] : [[K.profMonth(game), '找教授', 0]]), gate('topic'), gate('midterm'),
-      ...(['topic', 'midterm'].some((id) => Math.abs(gate(id)[0] - C.time.oralMonth) < 4) ? [] : [[C.time.oralMonth, '可口試', 0]]), [C.time.ontimeMonth + 0.6, '準時', 0], [game.limit - 0.8, '年限', 0]];
-    const kept = []; // 太近的字會疊在一起，只留前面比較重要的
-    for (const x of notes) if (x[0] <= game.limit && kept.every((y) => Math.abs(y[0] - x[0]) >= 2)) kept.push(x);
-    $('pad-notes').innerHTML = kept.map(([m, t, done]) => `<span class="${done ? 'done' : ''}" style="left:${at(m)}%">${done ? icon('ok') : ''}${t}</span>`).join('');
+      [C.time.oralMonth, '可口試', 0], [C.time.ontimeMonth + 0.6, '準時', 0], [game.limit - 0.8, '年限', 0]];
+    // 每個字都要看得到：太近的往右移，超過右邊就整排往左推
+    const box = $('pad-notes');
+    box.innerHTML = notes.filter((x) => x[0] <= game.limit).sort((a, b) => a[0] - b[0]).map(([m, t, done]) => `<span class="${done ? 'done' : ''}" data-at="${at(m)}">${done ? icon('ok') : ''}${t}</span>`).join('');
+    const full = box.clientWidth;
+    const list = [...box.children].map((el) => ({ el, w: el.offsetWidth, x: 0 }));
+    let edge = 0;
+    for (const x of list) { x.x = Math.max(edge, (+x.el.dataset.at / 100) * full - x.w / 2); edge = x.x + x.w + 18; }
+    edge = full;
+    for (const x of list.reverse()) { x.x = Math.min(x.x, edge - x.w); edge = x.x - 18; x.el.style.left = x.x + 'px'; }
   }
 
   /* ---------------- 延後生效的效果 ---------------- */
@@ -1271,9 +1184,6 @@
       text = saved ? t.help : `${t.name}：${t.act}`;
       if (saved) chosen = fill(t.helpNote, { title: e.data ? EVENTS[e.data.event].title : '' });
       big = saved;
-    } else if (e.kind === 'quest') {
-      text = fill(T.questUi.done, { name: T.quests[e.id][0] });
-      big = true;
     } else text = fill(T.notes[e.id], e.call ? { who: callerName(e.call) } : e.data || {});
     const minor = ['month', 'ongoing', 'occupy'].includes(e.kind) || (e.kind === 'note' && !e.delta && !String(e.id).startsWith('up_')) || (e.kind === 'people' && e.id.startsWith('meet_')); // 平常只看重點
     return `<div class="entry${big ? ' big' : ''}${minor ? ' minor' : ''}${fresh ? ' new' : ''}"><time>${calendar(e.month)} 月</time><div>
@@ -1305,21 +1215,10 @@
     $('modal').innerHTML = `<div class="box ${kind}${gentle ? ' gentle' : ''}" role="dialog" aria-modal="true">${html}</div>`;
     renderPads();
     renderPlan();
-    const x = LESSON[kind === 'choice' && game && game.pending ? game.pending.type : kind];
-    if (x) teachIn(x);
   }
-  // 第一次遇到某種視窗，在最上面放一行說明
-  const LESSON = { event: 'event', winter: 'holiday', summer: 'holiday', topic: 'gate', midterm: 'gate', help: 'help', training: 'training', semester: 'semester', exam: 'exam', occupy: 'occupy', ring: 'call' };
-  function teachIn(id, where) {
-    const box = where || $('modal').querySelector('.box');
-    const html = box && !box.querySelector('.lesson') ? GUIDE.lesson(id, game) : '';
-    if (html) box.insertAdjacentHTML('afterbegin', html);
-  }
-
   function closeModal() {
     SOUND.stop();
     MINI.stop();
-    ACTS.stop();
     modal = null;
     modalKeys = null;
     $('modal').hidden = true;
@@ -1368,7 +1267,6 @@
 
   function openChoice() {
     const p = game.pending;
-    if (p.type === 'act') return openAct(p);
     // 關卡和口試先登場，再打開
     const gate = p.type === 'topic' || p.type === 'midterm' ? p.type : p.type === 'mini' && p.id === 'C4' && game.month >= C.time.oralMonth ? 'oral' : '';
     if (gate && passed !== gate + game.month) {
@@ -1436,7 +1334,7 @@
   }
 
   /* ---------------- 找指導教授：整個畫面，流程在 professor.js ---------------- */
-  // after 只有開局時會給：選完接著看教學或開學
+  // after 只有開局時會給：選完接著看開學
   function openProfessor(after) {
     const p = game.pending;
     openModal('professor', '');
@@ -1451,7 +1349,6 @@
       confirm = true; // 能做的事變了，先讓玩家看過配置
       resume();
     });
-    teachIn('professor');
   }
 
   /* ---------------- 小遊戲：玩法在 minigame.js 和 games/，這裡只把評價交給核心 ---------------- */
@@ -1460,7 +1357,7 @@
     openModal('mini-box', '');
     const prize = (delta, reward) => fx(Object.assign({}, delta, { grade: reward.grade || 0 })) + (reward.oral ? `<span>${MTEXT.oral} ${signed(reward.oral)}</span>` : '');
     MINI.play($('modal').querySelector('.box'), p.id, {
-      seed: p.seed, level: p.level, prof: p.prof, lesson: (id) => GUIDE.lesson(id, id === 'retry' ? null : game),
+      seed: p.seed, level: p.level, prof: p.prof,
       from: p.guest ? fill(MTEXT.guest, { field: T.fields[Object.keys(C.mini.fields).find((f) => C.mini.fields[f] === p.id[0])].name }) : '',
       retry: Object.assign({ can: (n) => K.canRetry(game, n), preview: (grade) => { const x = K.miniReward(game, p.id, grade, p.guest); return prize(x, x); } }, C.mini.retry),
       onGrade(grade, tries) {
@@ -1525,7 +1422,7 @@
       ${choiceFooter(p)}
       <div class="foot"><button class="btn primary" id="ok">繼續</button></div>`, null, CARE_TYPES.includes(p.type));
     $('ok').onclick = resume;
-    if (p.type === 'topic' || p.type === 'midterm') SHOW.stamp($('modal'));
+    if (p.type === 'topic' || p.type === 'midterm') { SHOW.stamp($('modal')); decorate($('modal').querySelector('.story')); }
     focusOn('ok');
   }
 
@@ -1538,7 +1435,7 @@
 
   function openSemester() {
     const p = game.pending;
-    const picked = { courses: null, tuition: !p.canLoan ? 'pay' : p.canPay ? null : 'loan', living: p.living.length ? null : 0, grant: p.grant.total > 0, quest: null };
+    const picked = { courses: null, tuition: !p.canLoan ? 'pay' : p.canPay ? null : 'loan', living: p.living.length ? null : 0, grant: p.grant.total > 0 };
     const cost = fx(C.money.grantCost);
     const pick = (group, value, label, note, extra) =>
       `<button class="pick" data-group="${group}" data-value="${value}" ${extra || ''}>${label}<small>${note}</small></button>`;
@@ -1561,15 +1458,10 @@
       const kinds = [p.grant.need ? '家境' : '', p.grant.merit ? '成績' : ''].filter(Boolean).join('＋');
       rows.push([`獎學金 <br>${num(p.grant.total)}`, pick('grant', 'true', `申請（${kinds}）`, `<span class="fx">${cost}</span>`) + pick('grant', 'false', '不申請', '什麼都不變')]);
     }
-    const gifts = DECOR.gifts(p.quests.length, game.seed + game.month);
-    if (p.quests.length) {
-      rows.push([`${T.questUi.row}`, p.quests.map((id, i) => pick('quest', id, `${gifts[i] ? DECOR.pic(gifts[i]) : ''}${T.quests[id][0]}`,
-        `${fill(T.quests[id][1], { n: C.quests.list[id].n, x: C.quests.list[id].below || C.quests.list[id].above })}<br>${gifts[i] ? fill(T.questUi.gift, { name: DECOR.LIST[gifts[i]][0] }) : T.questUi.none}`)).join(''), T.questUi.free]);
-    }
     openModal('semester', `
       <div class="top"><h2>${T.terms[K.currentSemester(game.month)]}開學</h2><button class="btn" id="hide">先收起來</button></div>
       <p class="story">${p.courses.length ? T.choices.semester.text : T.choices.semester.done}</p>
-      ${rows.map(([name, html, note]) => `<div class="pick-row${name === '選課' ? ' courses' : note ? ' quests' : ''}"><b>${name}${note ? `<small>${note}</small>` : ''}</b><div>${html}</div></div>`).join('')}
+      ${rows.map(([name, html, note]) => `<div class="pick-row${name === '選課' ? ' courses' : ''}"><b>${name}${note ? `<small>${note}</small>` : ''}</b><div>${html}</div></div>`).join('')}
       <div class="foot"><button class="btn primary" id="apply">確定</button></div>`,
     (e) => {
       const n = p.courses[+e.key - 1];
@@ -1578,7 +1470,7 @@
     });
     const ready = () => (!p.courses.length || picked.courses !== null) && (!p.tuition || picked.tuition) && picked.living !== null;
     function set(group, value) {
-      picked[group] = group === 'quest' ? (picked.quest === value ? null : value) : group === 'courses' || group === 'living' ? +value : group === 'grant' ? value === 'true' : value;
+      picked[group] = group === 'courses' || group === 'living' ? +value : group === 'grant' ? value === 'true' : value;
       draw();
     }
     function draw() {
@@ -1592,7 +1484,6 @@
     $('hide').onclick = hideChoice;
     $('apply').onclick = () => {
       K.decide(game, 'apply', picked);
-      if (picked.quest && game.quest) game.quest.gift = gifts[p.quests.indexOf(picked.quest)] || null;
       confirm = true; // 修課佔了格子，先讓玩家看過配置再過這個月
       resume();
     };
@@ -1722,6 +1613,7 @@
   function showEnding(jobs) {
     closeModal();
     if (!origin.demo) ALBUM.record(game);
+    if (K.canApply(game)) decorate();
     setText();
     show('end-screen');
     $('end-screen').classList.toggle('gentle', game.ending === 'care');
@@ -1801,8 +1693,7 @@
   fit();
   const demo = globalThis.GS_DEMO.parse(location.search);
   const direct = new URLSearchParams(location.search); // game=S1 直接打開一款，錄影用。seed 可以指定題目
-  if (ACTS.defs[direct.get('act')]) showPractice({ act: direct.get('act'), seed: Math.round(Number(direct.get('seed'))) || 0 });
-  else if (MINI.games[direct.get('game')]) showPractice({ game: direct.get('game'), seed: Math.round(Number(direct.get('seed'))) || 0 });
+  if (MINI.games[direct.get('game')]) showPractice({ game: direct.get('game'), seed: Math.round(Number(direct.get('seed'))) || 0 });
   else if (demo && (demo.month || demo.jobs)) startDemo(demo);
   else showTitle();
 })();

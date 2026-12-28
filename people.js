@@ -95,19 +95,19 @@ Object.assign(globalThis.GS_TEXT, {
 
   // 明細裡每一筆的來源
   sources: {
-    card: '本月狀況', combo: '組合技', hand: '親自上場',
+    card: '本月狀況', combo: '組合技',
     year: '{year}每月', living: '居住方式', background: '家庭背景', trip: '假期', training: '帶學弟妹', call: '那通電話', prof: '教授',
     miss: '沒準備 meeting', poor: '快沒錢了', weary: '精神太低', money: '生活收支', skip: '翹課', limit: '碰到上限或下限'
   },
 
   goals: {
     broke: '存款回正，先打工撐過去', prof: '找到指導教授，第 {n} 個月會碰到', profNow: '先找指導教授', rest: '好好休息，其他的之後再說',
-    fill: '進度滿 {cap}，還差 {n}', wait: '等第 {m} 個月就能{gate}，還有 {n} 個月', ready: '{gate}，準備好了',
+    fill: '論文進度到 {cap}，還差 {n}', wait: '等第 {m} 個月就能{gate}，還有 {n} 個月', ready: '{gate}，準備好了',
     favor: '準備口試，好感度還差 {n}', credits: '準備口試，學分還差 {n}', oral: '口試，這個月就上場'
   },
   gates: {
-    topic: '定題目', midterm: '中段報告', oral: '口試', full: '進度已滿，先過關', pass: '先過關',
-    progress: '進度 {n}', prof: '有教授', favor: '好感 {n}', credits: '{n} 學分', month: '第 {n} 個月起', winter: '寒假後', left: '（還有 {n} 個月）', short: '（差 {n}）'
+    topic: '定題目', midterm: '中段報告', oral: '口試', full: '進度已滿，要先過關', pass: '要先過關',
+    progress: '進度 {n}', prof: '有教授', favor: '好感度 {n}', credits: '{n} 學分', month: '第 {n} 個月起', winter: '寒假後', left: '（還有 {n} 個月）', short: '（差 {n}）'
   }
 });
 // 升級時的紀錄

@@ -70,7 +70,7 @@ globalThis.GS_SCENES = (function () {
   function lab(o) {
     const n = o.night;
     const wall = n ? '#10302a' : '#2a6156';
-    let at = 0; // 右邊的層架。有學期任務送的擺飾就擺擺飾，沒有就放原本的書
+    let at = 0; // 右邊的層架。有收到的擺飾就擺擺飾，沒有就放原本的書
     const shelf = o.shelf ? rect(690, 126, 220, 7, '#c9a172') + o.shelf.replace(/<svg class="decor"/g, () => `<svg x="${692 + 74 * at++}" y="59" width="70" height="70"`) :
       rect(690, 74, 220, 8, '#c9a172') + rect(704, 34, 40, 40, '#7f9c93') + rect(750, 24, 26, 50, '#b3614c') +
       rect(780, 30, 20, 44, '#d6c26d') + rect(804, 22, 24, 52, '#5a7fa0') + rect(844, 44, 52, 30, '#a9b7ae', 3);

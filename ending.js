@@ -69,7 +69,7 @@ globalThis.GS_ENDING = (function () {
     const got = list.filter((x) => x.offer).length;
     const text = T.jobs;
     globalThis.GS_SOUND.cue(got ? 'offer' : 'reject');
-    page(`<div class="jobs">${globalThis.GS_TUTORIAL.lesson('jobs')}
+    page(`<div class="jobs">
       <h1>${got ? `拿到 ${got} 個 offer` : text.none.title}</h1>
       <p class="story">${got ? (round === 2 ? text.second : text.lead) : text.none.text}</p>
       <p class="grade-line">歷年 GPA：<b>${gpaText()}</b>　起薪加成：<b>${percent(K.raiseOf(game))}</b>　人際關係：<b>${num(game.stats.social)}</b>${K.profPerk(game, 'job', 0) ? `　${T.profSkill.demon.name}：每一家都加 ${K.profPerk(game, 'job', 0)} 分` : ''}</p>

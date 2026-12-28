@@ -5,7 +5,7 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
-  version: 'v2-rc12', // 顯示在開頭畫面，回報問題時用
+  version: 'v2-rc13', // 顯示在開頭畫面，回報問題時用
 
   time: {
     slots: 4,
@@ -37,12 +37,12 @@ globalThis.GS_CONFIG = {
     family: { monthly: { sanity: -1, stress: -2 }, costs: { food: 3000, commute: 1500, misc: 500 } }
   },
 
-  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/v2-rc12-players.csv 的一般玩家填入。改平衡後要重填 ----
+  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/v2-rc13-players.csv 的一般玩家填入。改平衡後要重填 ----
    * 先看畢業率，都畢得了業時再用準時率分簡單和普通。一般家庭的準時率目標是 20–35%，所以簡單要 40% 以上 */
   difficulty: {
     rates: {
-      rent: { rich: [100, 89], middle: [96, 33], self: [49, 4], support: [13, 1] },
-      family: { rich: [100, 91], middle: [96, 34], self: [94, 28], support: [74.8, 9] } // 養家住家很靠近 75 的門檻，不要四捨五入
+      rent: { rich: [100, 82], middle: [98, 24], self: [47, 3], support: [15, 0] },
+      family: { rich: [100, 85], middle: [96, 26], self: [94, 19], support: [72, 6] }
     },
     levels: [{ id: 'easy', grad: 90, ontime: 40 }, { id: 'normal', grad: 75, ontime: 0 }, { id: 'hard', grad: 30, ontime: 0 }, { id: 'hell', grad: 0, ontime: 0 }]
   },
@@ -59,10 +59,10 @@ globalThis.GS_CONFIG = {
   /* ---- 行動（每格） ---- */
   actions: {
     course: { sanity: -4 },
-    read: { sanity: -3, progress: 0.5, lit: 6, papers: 3 },
-    research: { sanity: -7, progress: 5.4, exp: 2.2, papers: -1 },
-    meeting: { sanity: -4, favor: 5, insight: 2 },
-    work: { sanity: -7, money: 10000 },
+    read: { sanity: -3.4, progress: 0.5, lit: 6, papers: 3 },
+    research: { sanity: -7.4, progress: 5.4, exp: 2.2, papers: -1 },
+    meeting: { sanity: -4.4, favor: 5, insight: 2 },
+    work: { sanity: -7.2, money: 10000 },
     sleep: { sanity: 14.8, stress: -1 },
     leisure: { sanity: 5, stress: -7 },
     treat: { sanity: 6, stress: -11, money: -5000 } // 花錢放鬆，和休閒一起算同月遞減
@@ -296,29 +296,6 @@ globalThis.GS_CONFIG = {
   followUpAfter: 2, // 後續劇情至少隔幾個月
   shortChance: 0.6,
   // 最近 3 場看過的事件和電話，權重乘上這個數（依序是上一場、上上場、再上一場）。只有一般玩家的瀏覽器會記
-  /* ---- 學期任務 ----
-   * 開學時三選一，也可以不選。到下次開學前完成就有小獎勵，沒完成沒有任何代價。
-   * kind：cells 排滿幾格、hands 親自上場拿到不錯以上幾次、minis 小遊戲不錯以上幾次、combos 觸發幾種這學期的組合技、meets 找人幾次、
-   *       calm 幾個月月底壓力在 below 以下、fresh 幾個月月底精神在 above 以上 */
-  quests: {
-    pick: 3,
-    list: {
-      read: { kind: 'cells', action: 'read', n: 3, reward: { lit: 1 } },
-      research: { kind: 'cells', action: 'research', n: 5, needProf: true, reward: { exp: 1 } },
-      meeting: { kind: 'cells', action: 'meeting', n: 4, needProf: true, reward: { favor: 1 } },
-      work: { kind: 'cells', action: 'work', n: 2, reward: { money: 500 } },
-      sleep: { kind: 'cells', action: 'sleep', n: 5, reward: { sanity: 2 } },
-      leisure: { kind: 'cells', action: 'leisure', n: 3, reward: { stress: -2 } },
-      hands: { kind: 'hands', grade: 'good', n: 2, reward: { insight: 1 } },
-      perfect: { kind: 'hands', grade: 'perfect', n: 1, reward: { sanity: 2 } },
-      minis: { kind: 'minis', n: 2, reward: { social: 2 } },
-      combos: { kind: 'combos', n: 3, reward: { insight: 1 } },
-      meets: { kind: 'meets', n: 3, reward: { social: 2 } },
-      calm: { kind: 'calm', below: 50, n: 3, reward: { sanity: 2 } },
-      fresh: { kind: 'fresh', above: 50, n: 2, reward: { stress: -2 } }
-    }
-  },
-  guide: { sanity: 30, perMonth: 2 }, // 教學：精神低於多少時提示、同一個月最多幾個提示
   memoir: { lines: 7, seconds: 2.6 }, // 回憶錄幾句（最後一句另外算）、每句幾秒
   recentRate: [0.02, 0.05, 0.1, 0.2, 0.35],
     storyChance: 0.75, // 有後續劇情在等的時候，先演後續的機率
@@ -331,11 +308,11 @@ globalThis.GS_CONFIG = {
     },
 
   /* ---- 本月狀況 ----
-   * 每個月一張，從第 from 個月開始。kind：good 有利、trade 有取捨、bad 不利，照 kinds 的機率抽，連續兩個月不會同一個 type。
+   * 每個月一張，從第 from 個月開始。kind：good 有利、trade 有取捨、bad 不利，照 kinds 的機率抽。同一場不會出現第二次，連續兩個月不影響同一種行動，也盡量不同 type。recent 是優先避開最近幾場出現過的。
    * rate 是那種行動的好處乘幾倍，add 是那種行動每格另外加減，month 是整個月加減一次，miss 是沒準備 meeting 的代價乘幾倍。
    * cal 是只在這幾個月份出現，fields 是只有那些領域，prof 是要先有教授 */
   cards: {
-    from: 2, kinds: { good: 0.4, trade: 0.4, bad: 0.2 },
+    from: 2, recent: 2, kinds: { good: 0.4, trade: 0.4, bad: 0.2 },
     list: {
       library: { type: 'campus', kind: 'good', rate: { read: 1.4 } },
       profAway: { type: 'prof', kind: 'good', prof: true, miss: 0 },
@@ -345,9 +322,9 @@ globalThis.GS_CONFIG = {
       pillow: { type: 'life', kind: 'good', rate: { sleep: 1.15 } },
       quiet: { type: 'campus', kind: 'good', rate: { sleep: 1.1, read: 1.25 } },
       holiday: { type: 'life', kind: 'good', cal: [10, 2, 4], rate: { leisure: 1.25 }, add: { work: { money: 1500 } } },
-      peer: { type: 'social', kind: 'good', rate: { read: 1.4 } },
+      peer: { type: 'social', kind: 'good', rate: { read: 1.25 }, month: { social: 2 } },
       idea: { type: 'life', kind: 'good', prof: true, rate: { research: 1.1 } },
-      mentor: { type: 'social', kind: 'good', prof: true, rate: { meeting: 1.4 } },
+      mentor: { type: 'social', kind: 'good', prof: true, rate: { meeting: 1.2, read: 1.2 } },
       cold: { type: 'weather', kind: 'trade', cal: [12, 1, 2], rate: { sleep: 1.2 }, add: { work: { sanity: -2 } } },
       sale: { type: 'life', kind: 'trade', cal: [10, 11, 5], rate: { treat: 1.4 }, add: { treat: { money: -1000 } } },
       coffee: { type: 'life', kind: 'trade', rate: { research: 1.1, read: 1.25, sleep: 0.75 } },
@@ -363,30 +340,65 @@ globalThis.GS_CONFIG = {
       busyShop: { type: 'work', kind: 'trade', add: { work: { money: 3000, sanity: -3 } } },
       allergy: { type: 'weather', kind: 'bad', rate: { sleep: 0.75 } },
       elevator: { type: 'campus', kind: 'bad', month: { sanity: -4 } },
-      cleaning: { type: 'campus', kind: 'bad', prof: true, rate: { research: 0.75 } },
+      cleaning: { type: 'campus', kind: 'bad', prof: true, rate: { research: 0.8, read: 0.8 } },
       aircon: { type: 'equip', kind: 'bad', cal: [6, 7, 8, 9], rate: { sleep: 0.7 } },
       printer: { type: 'equip', kind: 'bad', prof: true, rate: { meeting: 0.7 } },
       forms: { type: 'deadline', kind: 'bad', month: { stress: 4 } },
-      s_server: { type: 'equip', kind: 'good', fields: ['stem'], prof: true, rate: { research: 1.1 } },
+      s_server: { type: 'equip', kind: 'good', fields: ['stem'], prof: true, rate: { research: 1.1 }, month: { stress: -2 } },
       s_parts: { type: 'work', kind: 'good', fields: ['stem'], prof: true, rate: { research: 1.05, read: 1.25 } },
       s_queue: { type: 'equip', kind: 'trade', fields: ['stem'], prof: true, rate: { research: 1.15, sleep: 0.7 } },
       s_update: { type: 'equip', kind: 'trade', fields: ['stem'], prof: true, rate: { research: 0.7, read: 1.4 } },
       s_semicolon: { type: 'deadline', kind: 'bad', fields: ['stem'], prof: true, rate: { research: 0.7 } },
-      b_cells: { type: 'life', kind: 'good', fields: ['bio'], prof: true, rate: { research: 1.1 } },
+      b_cells: { type: 'life', kind: 'good', fields: ['bio'], prof: true, rate: { research: 1.1 }, month: { sanity: 2 } },
       b_freezer: { type: 'equip', kind: 'good', fields: ['bio'], prof: true, rate: { research: 1.05 }, month: { stress: -2 } },
       b_mouse: { type: 'life', kind: 'trade', fields: ['bio'], prof: true, rate: { research: 1.15, sleep: 0.7 } },
       b_customs: { type: 'work', kind: 'trade', fields: ['bio'], prof: true, rate: { research: 0.65, read: 1.4 } },
       b_mold: { type: 'equip', kind: 'bad', fields: ['bio'], prof: true, rate: { research: 0.7 } },
-      m_survey: { type: 'work', kind: 'good', fields: ['biz'], prof: true, rate: { research: 1.1 } },
+      m_survey: { type: 'work', kind: 'good', fields: ['biz'], prof: true, rate: { research: 1.1, meeting: 1.2 } },
       m_talk: { type: 'social', kind: 'good', fields: ['biz'], prof: true, rate: { meeting: 1.4, read: 1.25 } },
       m_case: { type: 'deadline', kind: 'trade', fields: ['biz'], prof: true, rate: { research: 1.15 }, month: { sanity: -4 } },
       m_report: { type: 'deadline', kind: 'trade', fields: ['biz'], prof: true, rate: { read: 1.4, leisure: 0.75 } },
       m_silence: { type: 'work', kind: 'bad', fields: ['biz'], prof: true, rate: { research: 0.7 } },
       h_archive: { type: 'campus', kind: 'good', fields: ['hum'], prof: true, rate: { read: 1.4, research: 1.05 } },
-      h_talker: { type: 'social', kind: 'good', fields: ['hum'], prof: true, rate: { research: 1.1 } },
-      h_script: { type: 'deadline', kind: 'trade', fields: ['hum'], prof: true, rate: { research: 1.15 }, month: { stress: 5 } },
+      h_talker: { type: 'social', kind: 'good', fields: ['hum'], prof: true, rate: { research: 1.1 }, month: { social: 2 } },
+      h_script: { type: 'deadline', kind: 'trade', fields: ['hum'], prof: true, rate: { research: 1.15 }, add: { leisure: { stress: 2 } } },
       h_show: { type: 'work', kind: 'trade', fields: ['hum'], prof: true, rate: { meeting: 1.4, sleep: 0.75 } },
-      h_cancel: { type: 'social', kind: 'bad', fields: ['hum'], prof: true, rate: { research: 0.7 } }
+      h_cancel: { type: 'social', kind: 'bad', fields: ['hum'], prof: true, rate: { research: 0.7 } },
+      coupon: { type: 'life', kind: 'good', rate: { treat: 1.4 } },
+      window: { type: 'campus', kind: 'good', month: { stress: -4 } },
+      eggshop: { type: 'life', kind: 'good', month: { sanity: 4 } },
+      kindboss: { type: 'work', kind: 'good', add: { work: { sanity: 3 } } },
+      trial: { type: 'campus', kind: 'good', add: { read: { insight: 1 } } },
+      breakfast: { type: 'social', kind: 'good', add: { meeting: { sanity: 3 } } },
+      mixer: { type: 'social', kind: 'trade', add: { leisure: { social: 2, sanity: -2 } } },
+      bookfair: { type: 'campus', kind: 'trade', rate: { read: 1.35 }, add: { treat: { money: -1500 } } },
+      gym: { type: 'life', kind: 'trade', rate: { sleep: 1.15, leisure: 0.8 } },
+      graveyard: { type: 'work', kind: 'trade', rate: { sleep: 0.8 }, add: { work: { money: 4000 } } },
+      showcase: { type: 'social', kind: 'trade', month: { social: 3, sanity: -4 } },
+      moving: { type: 'life', kind: 'bad', month: { sanity: -2, stress: 3 } },
+      prices: { type: 'life', kind: 'bad', rate: { treat: 0.75 }, add: { treat: { money: -800 } } },
+      nowater: { type: 'campus', kind: 'bad', rate: { leisure: 0.75 } },
+      complaint: { type: 'work', kind: 'bad', add: { work: { sanity: -2, stress: 2 } } },
+      s_script: { type: 'deadline', kind: 'good', fields: ['stem'], prof: true, add: { research: { insight: 1 } } },
+      s_expo: { type: 'social', kind: 'good', fields: ['stem'], add: { leisure: { exp: 1 } } },
+      s_visit: { type: 'prof', kind: 'trade', fields: ['stem'], prof: true, rate: { meeting: 1.4, leisure: 0.75 } },
+      s_finals: { type: 'campus', kind: 'trade', fields: ['stem'], add: { research: { exp: 2, sanity: -2 } }, prof: true },
+      s_power: { type: 'life', kind: 'bad', fields: ['stem'], rate: { read: 0.8 }, month: { stress: 2 } },
+      b_harvest: { type: 'campus', kind: 'good', fields: ['bio'], month: { sanity: 2, social: 2 } },
+      b_lens: { type: 'equip', kind: 'good', fields: ['bio'], prof: true, add: { research: { insight: 1 } } },
+      b_fish: { type: 'life', kind: 'trade', fields: ['bio'], rate: { leisure: 0.8 }, month: { sanity: 4 } },
+      b_field: { type: 'weather', kind: 'trade', fields: ['bio'], prof: true, add: { research: { exp: 2, sanity: -2 } } },
+      b_smell: { type: 'social', kind: 'bad', fields: ['bio'], rate: { leisure: 0.8 }, month: { social: -1 } },
+      m_data: { type: 'equip', kind: 'good', fields: ['biz'], prof: true, add: { research: { insight: 1 } } },
+      m_tour: { type: 'campus', kind: 'good', fields: ['biz'], add: { leisure: { insight: 1 } } },
+      m_group: { type: 'social', kind: 'trade', fields: ['biz'], month: { social: 3, stress: 3 } },
+      m_fair: { type: 'work', kind: 'trade', fields: ['biz'], rate: { treat: 0.75 }, month: { social: 3 } },
+      m_format: { type: 'prof', kind: 'bad', fields: ['biz'], prof: true, rate: { meeting: 0.75 } },
+      h_rare: { type: 'campus', kind: 'good', fields: ['hum'], add: { read: { sanity: 2 } } },
+      h_tea: { type: 'life', kind: 'good', fields: ['hum'], add: { leisure: { insight: 1 } } },
+      h_fair: { type: 'social', kind: 'trade', fields: ['hum'], rate: { read: 0.8 }, add: { leisure: { social: 2 } } },
+      h_fieldwork: { type: 'weather', kind: 'trade', fields: ['hum'], prof: true, add: { research: { insight: 2, sanity: -2 } } },
+      h_dust: { type: 'equip', kind: 'bad', fields: ['hum'], rate: { read: 0.75 } }
     }
   },
 
@@ -419,13 +431,6 @@ globalThis.GS_CONFIG = {
     }
   },
 
-  /* ---- 親自上場 ----
-   * 評價只放大那一格的正面效果。cost 是多花的精神，free 的行動不扣。recent 是記住最近幾場玩過的小動作 */
-  acts: {
-    rate: { ok: 1, good: 1.15, perfect: 1.3 }, cost: 1, free: ['sleep', 'leisure'], recent: 3, streaks: [3, 5, 10], needProf: ['Z4'],
-    of: { read: 'R', research: 'D', meeting: 'G', work: 'W', sleep: 'Z', leisure: 'L', treat: 'F' }, each: 4
-  },
-
   /* ---- 小遊戲 ----
    * ready 是已經做好的款式，skill 是領域小遊戲會加的能力。
    * 每場用種子排出時間表：第一次在 first 個月，之後每隔 gap 個月一次，前 24 個月共 count 次，延畢後改用 lateGap。
@@ -440,8 +445,8 @@ globalThis.GS_CONFIG = {
       M1: 'lit', M2: 'insight', M3: 'lit', M4: 'exp', M5: 'insight', M6: 'exp', M7: 'exp', M8: 'lit', M9: 'insight', M10: 'insight',
       H1: 'lit', H2: 'exp', H3: 'lit', H4: 'exp', H5: 'exp', H6: 'lit', H7: 'exp', H8: 'insight', H9: 'lit', H10: 'insight'
     },
-    max: 16,
-    first: [2, 3, 4], gap: [1, 2, 2, 3, 3, 4], lateGap: [2, 3, 3, 4], count: [8, 10], guests: [1, 2],
+    max: 20,
+    first: [2, 3, 4], gap: [1, 1, 2, 2, 2, 3], lateGap: [2, 2, 3], count: [12, 13], guests: [1, 2],
     kinds: { field: 6, common: 3, nod: 1.5 }, fixed: 0.5,
     recent: 5, // 記住最近幾場玩過的，優先抽沒玩過的
     retry: { cost: 3, max: 2, min: 15 }, // 再挑戰一次扣的精神、最多幾次、精神低於多少不能重來
@@ -451,17 +456,17 @@ globalThis.GS_CONFIG = {
     common: ['C5', 'C7', 'C8', 'C9', 'C10'],
     // 完美和不錯才有獎勵。field 的 skill 會換成那一款的能力；沒有教授時 progress 改成 lit
     rewards: {
-      field: { perfect: { progress: 0.5, skill: 1 }, good: { progress: 0.3, skill: 0.5 } }, // 進度原本是 2 和 1，全部完美時太簡單，調降過 2 次
+      field: { perfect: { skill: 1 }, good: { skill: 0.5 } }, // 原本還加論文進度。次數變多以後，全部完美會太簡單，所以拿掉
       guest: { perfect: { social: 3 }, good: { social: 1 } }, // 幫隔壁系朋友的忙
-      C1: { perfect: { grade: 3 }, good: { grade: 1 } },
-      C2: { perfect: { grade: 4 }, good: { grade: 2 } },
-      C3: { perfect: { favor: 2 }, good: { favor: 1 } },
+      C1: { perfect: { grade: 2 }, good: { grade: 1 } },
+      C2: { perfect: { grade: 3 }, good: { grade: 1 } },
+      C3: { perfect: { favor: 1 }, good: { favor: 0.5 } },
       C4: { perfect: { oral: 2 }, good: { oral: 1 } },
       C5: { perfect: { money: 2000 }, good: { money: 1000 } },
-      C7: { perfect: { sanity: 2 }, good: { sanity: 1 } },
+      C7: { perfect: { sanity: 1 }, good: { sanity: 0.5 } },
       C8: { perfect: { money: 1000 }, good: { money: 500 } },
       C9: { perfect: { progress: 0.5 }, good: { progress: 0.3 } },
-      C10: { perfect: { stress: -2 }, good: { stress: -1 } }
+      C10: { perfect: { stress: -1 }, good: { stress: -0.5 } }
     }
   },
 

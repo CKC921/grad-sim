@@ -214,14 +214,14 @@ globalThis.GS_MINI = (function () {
     r.root.querySelector('.mini-tip').hidden = true;
     r.root.querySelector('.mini-note').textContent = r.o.from || '';
     const slow = r.rate < 1 ? `，${TEXT.slowOn}` : '';
-    cover(`${r.o.lesson ? r.o.lesson('mini') : ''}<div class="mini-demo"></div><p class="mini-how">${DEMOS.how(r.id)}</p><p class="mini-keys">${r.text.keys}</p><p class="mini-time">${Math.round(r.def.time / r.rate)} 秒${slow}</p>`);
+    cover(`<div class="mini-demo"></div><p class="mini-how">${DEMOS.how(r.id)}</p><p class="mini-keys">${r.text.keys}</p><p class="mini-time">${Math.round(r.def.time / r.rate)} 秒${slow}</p>`);
     DEMOS.play(r.root.querySelector('.mini-demo'), r.id);
     foot([['skip', '跳過', false, () => finish('skip')]]
       .concat(r.id === 'C6' ? [] : [['try', first ? TEXT.first : TEXT.try, first, tryout]])
       .concat([['start', first ? TEXT.direct : TEXT.start, !first, countdown]]));
     clock(r.def.time);
   }
-  const know = (id) => { known[id] = 1; store.set('grad-sim-mini-known', known); };
+  const know = (id) => { if (run.o.dry) return; known[id] = 1; store.set('grad-sim-mini-known', known); }; // dry 是教學用的，不留紀錄
 
   // 試玩：簡單版、不計時、不計分，做對一次就結束
   function tryout() {
@@ -345,7 +345,7 @@ globalThis.GS_MINI = (function () {
     cancelAnimationFrame(r.raf);
     r.top = r.tries ? better(r.top, grade) : grade; // 再挑戰時取最好的評價，中途跳過也保留之前的
     r.grade = r.top;
-    if (RANK.indexOf(grade) > RANK.indexOf(best[r.id] || 'skip')) { best[r.id] = grade; store.set('grad-sim-mini-best', best); }
+    if (!r.o.dry && RANK.indexOf(grade) > RANK.indexOf(best[r.id] || 'skip')) { best[r.id] = grade; store.set('grad-sim-mini-best', best); }
     const x = r.o.retry;
     const short = x && !['skip', 'perfect', 'done'].includes(r.top) && grade !== 'skip' && r.tries < x.max;
     const again = short && x.can(r.tries);
@@ -355,7 +355,7 @@ globalThis.GS_MINI = (function () {
     const reward = again ? x.preview(r.top) : settle();
     SOUND.play('mini-' + grade);
     r.root.querySelector('.mini-note').textContent = '';
-    cover(`${again && r.o.lesson ? r.o.lesson('retry') : ''}<p class="mini-grade ${grade}">${TEXT.grades[grade]}</p><p class="mini-how">${TEXT.lines[grade][r.seed % TEXT.lines[grade].length]}</p>${r.top !== grade ? `<p class="mini-time">${say(TEXT.top, { grade: TEXT.grades[r.top] })}</p>` : ''}${reward ? `<div class="fx mini-reward">${reward}</div>` : ''}${short && !again ? `<p class="mini-time">${say(TEXT.tired, { min: x.min })}</p>` : ''}`);
+    cover(`<p class="mini-grade ${grade}">${TEXT.grades[grade]}</p><p class="mini-how">${TEXT.lines[grade][r.seed % TEXT.lines[grade].length]}</p>${r.top !== grade ? `<p class="mini-time">${say(TEXT.top, { grade: TEXT.grades[r.top] })}</p>` : ''}${reward ? `<div class="fx mini-reward">${reward}</div>` : ''}${short && !again ? `<p class="mini-time">${say(TEXT.tired, { min: x.min })}</p>` : ''}`);
     const next = (more) => play(r.root, r.id, Object.assign({}, r.o, { seed: (r.seed * 31 + 7) >>> 0 }, more));
     const list = [];
     if (r.o.again) list.push(['again', '再玩一次', false, () => next()]);
@@ -409,7 +409,7 @@ globalThis.GS_MINI = (function () {
     if (!run || !run.root.isConnected) return;
     const mobile = VIEW.isMobile();
     const box = run.root.querySelector('.mini-stage');
-    const k = mobile ? Math.max(0.9, Math.min(box.clientWidth / W, (innerHeight - 230) / H, 1.5)) : 1.72;
+    const k = mobile ? Math.max(run.o.dry ? 0.6 : 0.9, Math.min(box.clientWidth / W, (innerHeight - (run.o.dry ? 400 : 230)) / H, 1.5)) : run.o.dry ? 1.1 : 1.72; // 教學裡上下還有說明和按鈕，場地小一點
     run.root.querySelector('.arena').style.transform = `scale(${k})`;
     box.style.height = H * k + 'px';
     run.root.querySelector('.arena').style.marginLeft = (box.clientWidth - W * k) / 2 + 'px';

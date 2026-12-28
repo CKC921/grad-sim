@@ -134,11 +134,8 @@ globalThis.GS_CORE = (function () {
       lastStory: 0, // 上一個事件或電話在哪個月
       // 小遊戲：on 是有沒有開，played 是玩過的 { month, id, grade }，slots 是已經用掉的時段，oral 是口試加到求職的分數
       mini: { on: o.minis !== false, recent: o.recentMinis || [], plan: miniPlan(seed), used: 0, played: [], last: -9, oral: 0 },
-      cards: cardPlan(seed, o.field || 'stem'), // 每個月的本月狀況，第 n 項是第 n 個月
+      cards: cardPlan(seed, o.field || 'stem', o.recentCards), // 每個月的本月狀況，第 n 項是第 n 個月
       combos: {}, sameMonths: 0, lastCells: '', // 觸發過的組合技 { 代號: 次數 }；連續幾個月同樣的配置
-      hand: null, handNow: null, // 要親自上場的格子 { month, i }；這個月的評價 { month, id, grade, rate }
-      acts: { recent: o.recentActs || [], played: [], streak: 0, best: 0 },
-      quest: null, questsUsed: [], // 學期任務 { id, start, from 開始時的數字, done 完成的月份 }；這場選過的
       replay: null, // 上一次過月每一格的結果，給畫面演出用
       log: [], history: [], keyChoices: [],
       lastMoney: null,
@@ -155,26 +152,28 @@ globalThis.GS_CORE = (function () {
   }
 
   /* ---------------- 本月狀況 ---------------- */
-  // 開局就用種子排好每個月的卡：先抽有利、取捨或不利，再抽沒出現過、而且和上個月不同類型的
-  function cardPlan(seed, field) {
+  // 開局就用種子排好每個月的卡。同一場一定不重複，連續兩個月不影響同一種行動；
+  // 有利、取捨、不利照比例抽，再盡量避開最近幾場看過的、和上個月同類型的
+  const cardActs = (x) => Object.keys(x.rate || {}).concat(Object.keys(x.add || {}), x.miss === undefined ? [] : ['meeting']);
+  function cardPlan(seed, field, recent) {
     const D = C.cards;
     const rng = makeRng(seed + 49979687);
     const sure = Math.max(C.profs.when[field].first || 0, C.profs.when[field].last || 0); // 過了這個月一定有教授
     const plan = [null];
-    const seen = {};
+    const [near, far] = [0, 1].map((i) => (recent || [])[i] || []); // 上一場、上上場
+    const all = Object.keys(D.list).filter((id) => !D.list[id].fields || D.list[id].fields.includes(field));
     for (let m = 1; m <= C.time.maxMonth + C.time.maxExtension; m++) {
       if (m < D.from) { plan.push(null); continue; }
-      const last = plan[m - 1] ? D.list[plan[m - 1]].type : '';
-      const cal = ((m + 7) % 12) + 1;
-      const fits = Object.keys(D.list).filter((id) => { const x = D.list[id]; return x.type !== last && (!x.fields || x.fields.includes(field)) && (!x.cal || x.cal.includes(cal)) && (!x.prof || m > sure); });
+      const last = plan[m - 1] ? D.list[plan[m - 1]] : {};
+      const used = cardActs(last);
+      let pool = all.filter((id) => { const x = D.list[id]; return !plan.includes(id) && (!x.cal || x.cal.includes(calendarOf(m))) && (!x.prof || m > sure) && !cardActs(x).some((a) => used.includes(a)); });
       const x = rng();
       const kind = x < D.kinds.good ? 'good' : x < D.kinds.good + D.kinds.trade ? 'trade' : 'bad';
-      const least = (list) => { const n = Math.min(...list.map((id) => seen[id] || 0)); return list.filter((id) => (seen[id] || 0) === n); };
-      const same = fits.filter((id) => D.list[id].kind === kind);
-      const pool = same.some((id) => !seen[id]) || !fits.some((id) => !seen[id]) ? least(same.length ? same : fits) : least(fits); // 這一種都看過了，就換沒看過的
-      const id = pool[Math.floor(rng() * pool.length)];
-      seen[id] = (seen[id] || 0) + 1;
-      plan.push(id);
+      for (const f of [(id) => !near.includes(id), (id) => D.list[id].kind === kind, (id) => !far.includes(id), (id) => D.list[id].type !== last.type]) { // 沒有符合的就放寬這一項
+        const list = pool.filter(f);
+        if (list.length) pool = list;
+      }
+      plan.push(pool.length ? pool[Math.floor(rng() * pool.length)] : null);
     }
     return plan;
   }
@@ -208,63 +207,8 @@ globalThis.GS_CORE = (function () {
   }
   const sign = (cells) => cells.slice().sort().join();
 
-  /* ---------------- 親自上場 ---------------- */
   // 論文快寫完時不出小遊戲，把名額留給口試
   const nearOral = (g, m) => m >= C.time.oralMonth && g.stats.progress >= C.oral.progress - C.mini.nearOral && miniReady(g, 'C4');
-  const miniSoon = (g, m) => g.mini.on && !nearOral(g, m) && g.mini.plan.months.filter((x) => x <= m).length > g.mini.used;
-  // 這個月能不能親自上場：ok 可以、mini 這個月有小遊戲、rest 休養中
-  const handState = (g) => { const m = actingMonth(g); return g.resting ? 'rest' : g.mini.last === m || miniSoon(g, m) ? 'mini' : 'ok'; };
-  const canHand = (id) => !!C.acts.of[id];
-  // 選第幾格親自上場，null 是這個月自動
-  function setHand(g, i) {
-    if (i !== null && (handState(g) !== 'ok' || !canHand(monthPlan(g, actingMonth(g))[i]))) throw new Error('這一格不能親自上場');
-    g.hand = i === null ? null : { month: actingMonth(g), i };
-  }
-  // 這個月實際要上場的行動。那一格被占用時，換成同樣的另一格，都沒有就算了
-  function handAction(g, month) {
-    if (!g.hand || g.hand.month !== month || handState(g) !== 'ok') return null;
-    const want = monthPlan(g, month)[g.hand.i];
-    return canHand(want) && planCells(g, month).includes(want) ? want : null;
-  }
-  // 預設建議上場哪一格：這一場最少上場的那一種，一樣少就挑上個月沒選的、再挑小動作最久沒玩的
-  function suggestHand(g, cells) {
-    const list = (cells || planCells(g, actingMonth(g)));
-    const played = g.acts.played.map((x) => x.id[0]);
-    const near = g.acts.recent[0] || [];
-    const score = (a) => {
-      const code = C.acts.of[a];
-      return played.filter((x) => x === code).length * 10 + (played[played.length - 1] === code ? 5 : 0) + near.filter((id) => id[0] === code).length;
-    };
-    const ok = list.map((a, i) => i).filter((i) => canHand(list[i]));
-    return ok.length ? ok.reduce((a, b) => (score(list[b]) < score(list[a]) ? b : a)) : null;
-  }
-  function pickAct(g, action) {
-    const rng = makeRng(g.seed + 32452843 + g.month * 6151);
-    const list = Array.from({ length: C.acts.each }, (_, i) => C.acts.of[action] + (i + 1)).filter((id) => g.prof || !C.acts.needProf.includes(id));
-    const last = g.acts.played[g.acts.played.length - 1];
-    const now = g.acts.played.map((x) => x.id);
-    // 越久沒玩的越優先。這一場玩過一次的（換一種變化再來）排在「上一場才玩過」的前面，下一場才會覺得新鮮
-    const age = (id) => {
-      const times = now.filter((x) => x === id).length;
-      const ago = g.acts.recent.findIndex((x) => x.includes(id)); // 幾場以前，0 是上一場
-      const old = ago < 0 ? 99 : ago;
-      return times ? (times === 1 ? 0.5 : -times) - (ago === 0 ? 1 : 0) : old;
-    };
-    const free = list.filter((id) => !last || last.id !== id);
-    const top = Math.max(...free.map(age));
-    const pool = free.filter((id) => age(id) === top);
-    const id = pool[Math.floor(rng() * pool.length)];
-    const seed = Math.floor(rng() * 1e9);
-    const first = Math.floor(makeRng(g.seed + 15485863 + id.charCodeAt(0) * 31 + +id[1])() * 4); // 同一種再出現時，換下一個變化
-    return { id, seed, v: (first + now.filter((x) => x === id).length) % 4 };
-  }
-  // 執行行動之前，先玩親自上場的那一格
-  function stepHand(g) {
-    const action = handAction(g, g.month);
-    if (!action) return;
-    const x = pickAct(g, action);
-    ask(g, { type: 'act', id: x.id, action, level: yearOf(g.month), seed: x.seed, v: x.v, options: Object.keys(C.acts.rate).map((key) => ({ key })) });
-  }
 
   /* ---------------- 學年曆 ---------------- */
   // 某個月屬於哪個學期或假期，回傳 { id, start, end }。超過三年的部分沒有學期
@@ -329,7 +273,7 @@ globalThis.GS_CORE = (function () {
     g.tally.stops += 1;
     if (!INLINE.includes(pending.type)) g.tally.windows += 1;
   }
-  const INLINE = ['plan', 'winter', 'summer', 'act']; // 在主畫面選，不跳視窗。小動作也不算抉擇視窗
+  const INLINE = ['plan', 'winter', 'summer']; // 在主畫面選，不跳視窗
 
   function finish(g, ending) {
     g.over = true;
@@ -383,9 +327,8 @@ globalThis.GS_CORE = (function () {
     const m = month || actingMonth(g);
     if (work) {
       const each = C.actions.work.money + cardMoney(g, 'work', m);
-      const hand = g.handNow && g.handNow.month === m && g.handNow.id === 'work' ? each * (g.handNow.rate - 1) : 0;
       const combo = combosOf(g, list, m).reduce((t, id) => t + (C.combos.list[id].fx.money || 0), 0);
-      income.push({ id: 'work', amount: Math.round(work * each + hand + combo) });
+      income.push({ id: 'work', amount: Math.round(work * each + combo) });
     }
     if (!g.covered) for (const [id, amount] of Object.entries(C.livings[g.living].costs)) costs.push({ id, amount });
     if (home < 0 && !g.covered) costs.push({ id: 'giveHome', amount: -home });
@@ -673,10 +616,7 @@ globalThis.GS_CORE = (function () {
     c.average = true;
     c.plan = plan.slice();
     c.skips = null;
-    c.handNow = null;
     if (!c.running) c.month += 1;
-    const action = handAction(c, c.month);
-    if (action) c.handNow = { month: c.month, id: action, rate: 1 };
     stepActions(c);
     const delta = { money: finance(c, c.cells, c.month).net };
     for (const k of PERCENT) delta[k] = round1(c.stats[k] - g.stats[k]);
@@ -744,46 +684,6 @@ globalThis.GS_CORE = (function () {
     return { amounts: own.amounts, why: g.stats.money < own.below ? null : 'high', below: own.below };
   }
 
-  /* ---- 學期任務 ---- */
-  // 這學期可以選的三個，用種子決定，不碰遊戲的亂數
-  function questChoices(g, start) {
-    const list = Object.keys(C.quests.list).filter((id) => {
-      const x = C.quests.list[id];
-      return !g.questsUsed.includes(id) && (!x.needProf || g.prof) && (x.kind !== 'minis' || g.mini.on);
-    });
-    const rng = makeRng(g.seed * 13 + start * 7919);
-    const out = [];
-    while (out.length < C.quests.pick && list.length) out.push(list.splice(Math.floor(rng() * list.length), 1)[0]);
-    return out;
-  }
-  const metTotal = (g) => C.people.who.reduce((t, id) => t + g.people[id].met, 0);
-  const questBase = (g) => ({ month: g.month, cells: Object.assign({}, g.tally.cells), hands: g.acts.played.length, minis: g.mini.played.length, combos: Object.assign({}, g.combos), meets: metTotal(g) });
-  // 做到哪裡了：{ id, n, need, done }
-  function questState(g) {
-    const q = g.quest;
-    if (!q) return null;
-    const x = C.quests.list[q.id];
-    const b = q.from;
-    // 每個月的月底。過月途中還沒記錄的這個月，用現在的數值
-    const ends = g.history.filter((h) => h.month >= b.month && h.month > 0 && !(g.running && h.month === g.month)).concat(g.running ? [{ month: g.month, sanity: g.stats.sanity, stress: g.stats.stress }] : []);
-    const fine = (list, grade) => list.filter((y) => GRADES.indexOf(y.grade) <= GRADES.indexOf(grade)).length;
-    const n = q.done ? x.n
-      : x.kind === 'cells' ? g.tally.cells[x.action] - b.cells[x.action]
-        : x.kind === 'hands' ? fine(g.acts.played.slice(b.hands), x.grade)
-          : x.kind === 'minis' ? fine(g.mini.played.slice(b.minis), 'good')
-            : x.kind === 'combos' ? Object.keys(g.combos).filter((id) => g.combos[id] > (b.combos[id] || 0)).length
-              : x.kind === 'meets' ? metTotal(g) - b.meets
-                : ends.filter((h) => (x.kind === 'calm' ? h.stress <= x.below : h.sanity >= x.above)).length;
-    return { id: q.id, n: Math.min(x.n, n), need: x.n, done: q.done };
-  }
-  // 月底看有沒有完成。沒完成就算了，沒有代價
-  function stepQuest(g) {
-    const s = questState(g);
-    if (!s || s.done || s.n < s.need) return;
-    g.quest.done = g.month;
-    addLog(g, { kind: 'quest', id: s.id, delta: apply(g, C.quests.list[s.id].reward) });
-  }
-
   // 1. 開學：選課、學雜費、獎學金一次問完
   function semesterAsk(g, month) {
     const start = currentSemester(month);
@@ -796,7 +696,7 @@ globalThis.GS_CORE = (function () {
     if (!courses.length && !tuition && !grant.total && !loan.amounts.length) return null;
     // 不能辦貸款的就直接繳，存款不夠也一樣
     const canLoan = !C.backgrounds[g.background].noLoan;
-    const p = { type: 'semester', courses, grant, tuition, living: loan.why ? [] : loan.amounts, loan, canLoan, canPay: !canLoan || g.stats.money >= tuition, options: [{ key: 'apply' }], quests: questChoices(g, start) };
+    const p = { type: 'semester', courses, grant, tuition, living: loan.why ? [] : loan.amounts, loan, canLoan, canPay: !canLoan || g.stats.money >= tuition, options: [{ key: 'apply' }] };
     p.auto = courses.length ? null : samePay(g, p);
     return p;
   }
@@ -981,7 +881,6 @@ globalThis.GS_CORE = (function () {
     // 依 ACTIONS 的順序處理，所以格子的排列不影響結果，讀論文也一定先於做研究
     const rates = ratesOf(g);
     const card = cardOf(g, g.month);
-    const hand = g.handNow && g.handNow.month === g.month ? g.handNow : null;
     const combos = combosOf(g, cells, g.month);
     const shows = []; // 每一格的結果
     for (const id of ACTIONS) {
@@ -994,13 +893,11 @@ globalThis.GS_CORE = (function () {
         rates.papers = g.papers;
         const plain = oneCell(g, id, before + i, rates, luck);
         const carded = withCard(plain, card, id);
-        const full = hand && hand.id === id && !i ? boost(carded, hand.rate) : carded;
         const more = (a, b) => Object.fromEntries(Object.keys(a).map((k) => [k, a[k] - (b[k] || 0)]).filter(([, v]) => v));
         add(id, plain);
         add('card', more(carded, plain));
-        add('hand', more(full, carded));
         const cash = a.money ? a.money + cardMoney(g, id, g.month) : 0;
-        shows.push({ id, fx: Object.assign({}, full, cash ? { money: Math.round(cash > 0 && full !== carded ? cash * hand.rate : cash) } : {}), luck: luck && luck.id, hand: !!hand && hand.id === id && !i });
+        shows.push({ id, fx: Object.assign({}, carded, cash ? { money: Math.round(cash) } : {}), luck: luck && luck.id });
         if (a.papers) g.papers = clamp(g.papers + a.papers, 0, C.papersMax);
         if (!luck) continue;
         g.tally.luck[luck.id] += 1;
@@ -1008,7 +905,6 @@ globalThis.GS_CORE = (function () {
       }
     }
 
-    if (hand && !C.acts.free.includes(hand.id)) add('hand', { sanity: -C.acts.cost });
     if (card && card.month) add('card', card.month);
     for (const id of combos) add('combo', C.combos.list[id].fx);
     const missed = !prof ? 0 : missRate(g) * (card && card.miss !== undefined ? card.miss : 1);
@@ -1020,7 +916,7 @@ globalThis.GS_CORE = (function () {
     if (g.average) g.parts = parts;
     else {
       addSkill(g, skillGain(g, cells, g.month));
-      g.replay = { month: g.month, cells: shows, combos: combos.map((id) => ({ id, fresh: !g.combos[id] })), card: cardId(g, g.month), hand: hand && hand.grade };
+      g.replay = { month: g.month, cells: shows, combos: combos.map((id) => ({ id, fresh: !g.combos[id] })), card: cardId(g, g.month) };
       for (const id of combos) g.combos[id] = (g.combos[id] || 0) + 1;
       g.sameMonths = sign(cells) === g.lastCells ? g.sameMonths + 1 : 1;
       g.lastCells = sign(cells);
@@ -1047,7 +943,6 @@ globalThis.GS_CORE = (function () {
     addLog(g, {
       kind: 'month', id: g.resting ? 'rest' : null, short: drawShort(g),
       luck: g.monthLuck.slice(), cells: g.cells.slice(), skipped: g.skipped, delta,
-      act: g.handNow && g.handNow.month === g.month ? { id: g.handNow.act, grade: g.handNow.grade } : null,
       card: cardId(g, g.month), combos: g.replay && g.replay.month === g.month ? g.replay.combos.map((x) => x.id) : []
     });
     // 持續中的影響已經算在上面的變化裡，另外寫清楚是哪些
@@ -1245,7 +1140,7 @@ globalThis.GS_CORE = (function () {
   // 這個月要不要排小遊戲，在抽事件之前決定
   function stepMini(g) {
     const M = C.mini;
-    if (!miniDue(g) || (g.handNow && g.handNow.month === g.month) || g.force.event || g.force.call || urgentNow(g) || windowsNow(g) >= MAX_WINDOWS || oralReady(g) || noticeDue(g)) return;
+    if (!miniDue(g) || g.force.event || g.force.call || urgentNow(g) || windowsNow(g) >= MAX_WINDOWS || oralReady(g) || noticeDue(g)) return;
     if (nearOral(g, g.month)) return; // 這個月可能就口試，留給 C4
     const rng = miniRng(g);
     if (g.mini.plan.guests.includes(g.mini.used)) return askMini(g, pickMini(g, 'guest', rng), { guest: true });
@@ -1495,7 +1390,7 @@ globalThis.GS_CORE = (function () {
     pushHistory(g);
   }
 
-  const STEPS = [stepProf, stepSemester, stepHoliday, stepPlanCheck, stepOccupy, stepHand, stepActions, stepMoney, stepTraining, stepSemesterEnd, stepMilestone, stepEvent, stepCall, stepJudge, stepAlerts, stepPeople, stepQuest, stepEnd];
+  const STEPS = [stepProf, stepSemester, stepHoliday, stepPlanCheck, stepOccupy, stepActions, stepMoney, stepTraining, stepSemesterEnd, stepMilestone, stepEvent, stepCall, stepJudge, stepAlerts, stepPeople, stepEnd];
   const JUDGE = STEPS.indexOf(stepJudge);
   const EVENT = STEPS.indexOf(stepEvent);
   const ACT = STEPS.indexOf(stepActions);
@@ -1544,21 +1439,9 @@ globalThis.GS_CORE = (function () {
     return {};
   }
 
-  // 小動作的評價只放大那一格的好處
-  function handleAct(g, p, opt) {
-    const grade = opt.key;
-    g.handNow = { month: g.month, id: p.action, act: p.id, grade, rate: C.acts.rate[grade] };
-    g.acts.played.push({ month: g.month, id: p.id, grade });
-    g.acts.streak = grade === 'perfect' ? g.acts.streak + 1 : 0;
-    g.acts.best = Math.max(g.acts.best, g.acts.streak);
-    return {};
-  }
   const HANDLERS = {
-    act: handleAct,
     semester(g, p, opt, o, result) {
       const courses = p.courses.length ? o.courses : 0;
-      if (g.quest && !g.quest.done) g.quest = null; // 上學期的沒做完就算了
-      if (p.quests.includes(o.quest)) { g.quest = { id: o.quest, start: currentSemester(g.month), from: questBase(g), done: 0 }; g.questsUsed.push(o.quest); }
       const fx = { money: 0 };
       Object.assign(result, { asked: p.courses.length > 0, courses, tuition: !p.tuition ? null : p.canLoan ? o.tuition : 'pay', living: o.living || 0 });
       if (courses) {
@@ -1728,7 +1611,7 @@ globalThis.GS_CORE = (function () {
     };
     const entry = { kind: 'choice', month: g.month, result };
     g.pending = null;
-    if (!['plan', 'occupy', 'act'].includes(p.type) && opt.key !== 'answer') g.log.push(entry); // 先放進紀錄，確保順序在後續步驟之前
+    if (!['plan', 'occupy'].includes(p.type) && opt.key !== 'answer') g.log.push(entry); // 先放進紀錄，確保順序在後續步驟之前
     result.delta = entry.delta = HANDLERS[p.type](g, p, opt, o, result);
     recover(g); // 貸款、獎學金、事件收入都算
     if (result.delta.slots && g.busy.length < C.time.maxBusy) g.busy.push({ type: p.type, id: p.id, key: opt.key });
@@ -1831,6 +1714,6 @@ globalThis.GS_CORE = (function () {
     openingNext, seasonOf, termGpa, gpaOf, raiseOf, castOf, examOf, examGrade, usualCells, courseCells, gradeState,
     favorPerMonth, favorForecast, forecast, finance, loanTotal, grantFor, runwayGap,
     oralStatus, oralReady, progressCap, activeAlerts, paceAt, yearOf, currentSemester,
-    canEditPlan, goOff, canAskHelp, askHelp, KNOWN, calendarOf, canOpenShop, openShop, jobOffers, jobPosts, canApply, questState, makeRng, rateOf, GRADES, moodOf, setMinis, miniReward, canRetry, cardId, cardOf, combosOf, handState, handAction, suggestHand, setHand, canHand
+    canEditPlan, goOff, canAskHelp, askHelp, KNOWN, calendarOf, canOpenShop, openShop, jobOffers, jobPosts, canApply, makeRng, rateOf, GRADES, moodOf, setMinis, miniReward, canRetry, cardId, cardOf, combosOf
   };
 })();
