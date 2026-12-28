@@ -833,3 +833,6 @@ html:not(.mobile) .col.left .card > .body { padding-bottom: 6px; } /* 狀態提�
 /* 擺飾 */
 .decor { width: 64px; height: 64px; }
 .slot.off { color: var(--silk-dim); border-style: dashed; }
+
+/* 教學打開時收起右下角的版本號，不然會被切到一半 */
+:root:has(#guide:not([hidden])) .version { visibility: hidden; }
