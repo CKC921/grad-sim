@@ -326,7 +326,7 @@
     if (game.month === C.time.ontimeMonth + 1 && !game.running && !game.pending && !game.over) SOUND.cue('overtime');
     if (game.over) {
       clearTimeout(timer);
-      setTimeout(() => (K.canApply(game) && passed !== 'oral' ? (passed = 'oral', game.mini.played.some((x) => x.id === 'C4' && x.month === game.month) || !MINI.settings.off ? SHOW.party($('stage'), showEnding) : SHOW.boss($('stage'), 'oral', game.prof.type, () => SHOW.party($('stage'), showEnding))) : showEnding()), 700); // 留一點時間看最後的數值變化
+      setTimeout(() => (K.canApply(game) && passed !== 'oral' ? (passed = 'oral', game.mini.played.some((x) => K.sceneOf(x.id) === 'oral' && x.month === game.month) || !MINI.settings.off ? SHOW.party($('stage'), showEnding) : SHOW.boss($('stage'), 'oral', game.prof.type, () => SHOW.party($('stage'), showEnding))) : showEnding()), 700); // 留一點時間看最後的數值變化
     } else if (game.pending && !planAsked()) openChoice();
     else schedule();
   }
@@ -1268,7 +1268,7 @@
   function openChoice() {
     const p = game.pending;
     // 關卡和口試先登場，再打開
-    const gate = p.type === 'topic' || p.type === 'midterm' ? p.type : p.type === 'mini' && p.id === 'C4' && game.month >= C.time.oralMonth ? 'oral' : '';
+    const gate = p.type === 'topic' || p.type === 'midterm' ? p.type : p.type === 'mini' && K.sceneOf(p.id) === 'oral' ? 'oral' : '';
     if (gate && passed !== gate + game.month) {
       passed = gate + game.month;
       openModal('boss-wait', '');

@@ -47,7 +47,7 @@ globalThis.GS_MINI = (function () {
 
   /* 試玩：做對一次就結束。大部分款式做對時會叫 a.hit()，其他的在這裡寫哪個音效代表做對、要幾次。
    * NEAR 是看準不準的款式：這一次加的誤差不超過多少才算對 */
-  const WIN = { C3: ['nod'], C4: ['block'], C9: ['pull', 2], S2: ['squash'], S4: ['drop', 2], S5: ['fan', 3], S8: ['led'], S9: ['push', 10], S10: ['step', 5], B1: ['drop'], B3: ['fly'], B5: ['spin'], B7: ['step', 6], B8: ['snip'], B9: ['gulp'], C8: ['stick'], H1: ['pull'], H2: ['type'], H4: ['lift'], H5: ['type'], H9: ['word'], H10: ['nail'], M3: ['merge'], M4: ['till'], M5: ['mark'], M6: ['land'], M7: ['snap'], M9: ['put'] };
+  const WIN = { C19: ['yes'], C3: ['nod'], C4: ['block'], C9: ['pull', 2], S2: ['squash'], S4: ['drop', 2], S5: ['fan', 3], S8: ['led'], S9: ['push', 10], S10: ['step', 5], B1: ['drop'], B3: ['fly'], B5: ['spin'], B7: ['step', 6], B8: ['snip'], B9: ['gulp'], C8: ['stick'], H1: ['pull'], H2: ['type'], H4: ['lift'], H5: ['type'], H9: ['word'], H10: ['nail'], M3: ['merge'], M4: ['till'], M5: ['mark'], M6: ['land'], M7: ['snap'], M9: ['put'] };
   const NEAR = { B1: 0.13, C8: 32, H10: 7, M6: 55, M7: 55 };
   // 做對的那一刻可能同時被判錯，所以晚一點點再確認
   function right(r) {
@@ -139,6 +139,26 @@ globalThis.GS_MINI = (function () {
       // 鍵盤。f(true) 是按下，o.up 會再收到 f(false)；o.repeat 是按住時連續觸發
       key(names, f, o) { [].concat(names).forEach((k) => { r.keys[k] = { f: live(f), o: o || {} }; }); },
       held: (k) => r.held.has(k),
+      // 鍵盤游標：方向鍵在 els 之間移動，空白鍵選取。els 照列排好，一列 cols 個
+      grid(els, cols, f) {
+        a.s.at = 0;
+        const show = () => els.forEach((e, i) => e.classList.toggle('at', i === a.s.at));
+        const go = (d) => () => { const to = a.s.at + d; if (to < 0 || to >= els.length || (Math.abs(d) === 1 && Math.floor(to / cols) !== Math.floor(a.s.at / cols))) return; a.s.at = to; show(); };
+        a.key('ArrowLeft', go(-1), { repeat: true }); a.key('ArrowRight', go(1), { repeat: true });
+        if (cols < els.length) { a.key('ArrowUp', go(-cols), { repeat: true }); a.key('ArrowDown', go(cols), { repeat: true }); }
+        a.key(' ', () => f(a.s.at));
+        return show;
+      },
+      // 要按住的按鈕。f(true) 按下、f(false) 放開；暫停後當作已經放開
+      hold(o, f) {
+        const b = a.el(`<div class="hold" style="left:${o.x}px;top:${o.y}px;width:${o.w}px;height:${o.h}px">${o.html}</div>`);
+        const set = (v) => { b.classList.toggle('down', v); f(v); };
+        a.drag(b, { down: () => set(true), up: () => set(false) });
+        if (o.key) a.key(o.key, set, { up: true });
+        const before = a.s.resume;
+        a.s.resume = () => { if (before) before(); set(false); };
+        return b;
+      },
       tick: (f) => r.ticks.push(f), // f(這一格經過幾秒)
       after(sec, f) { const x = { at: r.t + sec, f }; r.timers.push(x); return x; },
       cancel(x) { r.timers = r.timers.filter((y) => y !== x); },

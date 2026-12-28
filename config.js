@@ -5,7 +5,7 @@
  *   lit 文獻力  exp 實驗與分析力  insight 問題意識  social 人際關係
  *   slots 下個月被占用的時間格（−1 代表少一格） */
 globalThis.GS_CONFIG = {
-  version: 'v2-rc13', // 顯示在開頭畫面，回報問題時用
+  version: 'v2-rc14', // 顯示在開頭畫面，回報問題時用
 
   time: {
     slots: 4,
@@ -37,12 +37,12 @@ globalThis.GS_CONFIG = {
     family: { monthly: { sanity: -1, stress: -2 }, costs: { food: 3000, commute: 1500, misc: 500 } }
   },
 
-  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/v2-rc13-players.csv 的一般玩家填入。改平衡後要重填 ----
+  /* ---- 開局難度：[模擬畢業率, 準時率]（%），由 results/v2-rc14-players.csv 的一般玩家填入。改平衡後要重填 ----
    * 先看畢業率，都畢得了業時再用準時率分簡單和普通。一般家庭的準時率目標是 20–35%，所以簡單要 40% 以上 */
   difficulty: {
     rates: {
-      rent: { rich: [100, 82], middle: [98, 24], self: [47, 3], support: [15, 0] },
-      family: { rich: [100, 85], middle: [96, 26], self: [94, 19], support: [72, 6] }
+      rent: { rich: [100, 82], middle: [98, 24], self: [47, 3], support: [16, 0] },
+      family: { rich: [100, 85], middle: [95, 27], self: [94, 18], support: [71, 6] }
     },
     levels: [{ id: 'easy', grad: 90, ontime: 40 }, { id: 'normal', grad: 75, ontime: 0 }, { id: 'hard', grad: 30, ontime: 0 }, { id: 'hell', grad: 0, ontime: 0 }]
   },
@@ -435,9 +435,9 @@ globalThis.GS_CONFIG = {
    * ready 是已經做好的款式，skill 是領域小遊戲會加的能力。
    * 每場用種子排出時間表：第一次在 first 個月，之後每隔 gap 個月一次，前 24 個月共 count 次，延畢後改用 lateGap。
    * 當月排不進去（休養、已經兩個視窗）就往後延。guests 是一場抽到幾次其他領域的遊戲。
-   * kinds 是抽到領域、共用、教授點頭的權重；fixed 是剛好碰到選課或期末考時，改玩搶選課、考前衝刺的機率 */
+   * kinds 是抽到領域、共用、meeting 的權重；fixed 是剛好碰到選課或期末考時，改玩那個場合的款式的機率 */
   mini: {
-    ready: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'], // C6 刮刮樂只在爸爸的電話和練習室出現
+    ready: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C20', 'C21', 'C22', 'C23', 'C24', 'C25', 'C26', 'C27', 'C28', 'C29', 'C30', 'C31', 'C32', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8', 'B9', 'B10', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7', 'M8', 'M9', 'M10', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H9', 'H10'], // C6 刮刮樂只在爸爸的電話和練習室出現
     fields: { stem: 'S', bio: 'B', biz: 'M', hum: 'H' },
     skill: {
       S1: 'exp', S2: 'insight', S3: 'exp', S4: 'exp', S5: 'exp', S6: 'lit', S7: 'exp', S8: 'lit', S9: 'insight', S10: 'exp',
@@ -445,28 +445,45 @@ globalThis.GS_CONFIG = {
       M1: 'lit', M2: 'insight', M3: 'lit', M4: 'exp', M5: 'insight', M6: 'exp', M7: 'exp', M8: 'lit', M9: 'insight', M10: 'insight',
       H1: 'lit', H2: 'exp', H3: 'lit', H4: 'exp', H5: 'exp', H6: 'lit', H7: 'exp', H8: 'insight', H9: 'lit', H10: 'insight'
     },
+    // 操作方式，決定連續兩次不能一樣、一場最多幾次。中文名稱在 minitext.js
+    op: {
+      C1: 'react', C2: 'memory', C3: 'timing', C4: 'react', C5: 'memory', C6: 'none', C7: 'move', C8: 'drag', C9: 'react', C10: 'move', C11: 'judge', C12: 'react', C13: 'find', C14: 'count', C15: 'find', C16: 'memory', C17: 'mash', C18: 'balance', C19: 'judge', C20: 'move', C21: 'judge', C22: 'drag', C23: 'stack', C24: 'trace', C25: 'estimate', C26: 'find', C27: 'move', C28: 'drag', C29: 'timing', C30: 'find', C31: 'timing', C32: 'move',
+      S1: 'estimate', S2: 'find', S3: 'logic', S4: 'timing', S5: 'judge', S6: 'count', S7: 'timing', S8: 'memory', S9: 'mash', S10: 'balance',
+      B1: 'estimate', B2: 'find', B3: 'aim', B4: 'estimate', B5: 'logic', B6: 'count', B7: 'trace', B8: 'trace', B9: 'move', B10: 'memory',
+      M1: 'count', M2: 'estimate', M3: 'count', M4: 'count', M5: 'find', M6: 'aim', M7: 'estimate', M8: 'timing', M9: 'drag', M10: 'logic',
+      H1: 'find', H2: 'move', H3: 'drag', H4: 'trace', H5: 'rhythm', H6: 'drag', H7: 'timing', H8: 'judge', H9: 'logic', H10: 'drag'
+    },
+    sameOp: 2, // 同一種操作方式一場最多幾次
+    // 只在特定場合出現的款式：開學選課、期末考、有準備 meeting 的月份、口試當天，各抽一款
+    when: { start: ['C1', 'C11', 'C12', 'C13', 'C14'], exam: ['C2', 'C15', 'C16', 'C17', 'C18'], meeting: ['C3', 'C19', 'C20', 'C21', 'C22'], oral: ['C4', 'C23', 'C24', 'C25', 'C26'] },
     max: 20,
     first: [2, 3, 4], gap: [1, 1, 2, 2, 2, 3], lateGap: [2, 2, 3], count: [12, 13], guests: [1, 2],
-    kinds: { field: 6, common: 3, nod: 1.5 }, fixed: 0.5,
+    kinds: { field: 6, common: 3, nod: 1.5 }, fixed: 0.5, fixedMax: 1, // 選課、期末考各最多一次，成績獎勵才不會疊太多
     recent: 5, // 記住最近幾場玩過的，優先抽沒玩過的
     retry: { cost: 3, max: 2, min: 15 }, // 再挑戰一次扣的精神、最多幾次、精神低於多少不能重來
-    nearOral: 12, // 論文進度離口試不到這個數，就先不出其他小遊戲，把當月的名額留給口試的 C4
+    nearOral: 12, // 論文進度離口試不到這個數，就先不出其他小遊戲，把當月的名額留給口試當天的那一款
     eventPace: 0.6, // 事件數低於「月份 × 這個數」時，小遊戲不取代當月事件，兩個都出現
-    nodFrom: 6, // C3 教授點頭從第幾個月開始，要那個月有放 meeting
-    common: ['C5', 'C7', 'C8', 'C9', 'C10'],
+    nodFrom: 6, // meeting 的小遊戲從第幾個月開始，要那個月有放 meeting
+    common: ['C5', 'C7', 'C8', 'C9', 'C10', 'C27', 'C28', 'C29', 'C30', 'C31', 'C32'],
     // 完美和不錯才有獎勵。field 的 skill 會換成那一款的能力；沒有教授時 progress 改成 lit
     rewards: {
       field: { perfect: { skill: 1 }, good: { skill: 0.5 } }, // 原本還加論文進度。次數變多以後，全部完美會太簡單，所以拿掉
       guest: { perfect: { social: 3 }, good: { social: 1 } }, // 幫隔壁系朋友的忙
-      C1: { perfect: { grade: 2 }, good: { grade: 1 } },
-      C2: { perfect: { grade: 3 }, good: { grade: 1 } },
-      C3: { perfect: { favor: 1 }, good: { favor: 0.5 } },
-      C4: { perfect: { oral: 2 }, good: { oral: 1 } },
+      start: { perfect: { grade: 2 }, good: { grade: 1 } }, // 這四列是整個場合共用
+      exam: { perfect: { grade: 3 }, good: { grade: 1 } },
+      meeting: { perfect: { favor: 1 }, good: { favor: 0.5 } },
+      oral: { perfect: { oral: 2 }, good: { oral: 1 } },
       C5: { perfect: { money: 2000 }, good: { money: 1000 } },
       C7: { perfect: { sanity: 1 }, good: { sanity: 0.5 } },
       C8: { perfect: { money: 1000 }, good: { money: 500 } },
       C9: { perfect: { progress: 0.5 }, good: { progress: 0.3 } },
-      C10: { perfect: { stress: -1 }, good: { stress: -0.5 } }
+      C10: { perfect: { stress: -1 }, good: { stress: -0.5 } },
+      C27: { perfect: { sanity: 1 }, good: { sanity: 0.5 } },
+      C28: { perfect: { social: 1 }, good: { social: 0.5 } },
+      C29: { perfect: { sanity: 1 }, good: { sanity: 0.5 } },
+      C30: { perfect: { stress: -1 }, good: { stress: -0.5 } },
+      C31: { perfect: { social: 1 }, good: { social: 0.5 } },
+      C32: { perfect: { money: 1000 }, good: { money: 500 } }
     }
   },
 
